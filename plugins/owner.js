@@ -9,7 +9,62 @@ module.exports=[
 {command:"update",aliases:["up"],category:"owner",owner:!0,execute:async(s,m,{reply:r})=>{await r("🔄 Checking repository update...");exec('git pull',(e,out)=>{if(e)return r(`❌ Update failed: ${e.message}`);r(`✅ Git pull finished. Restart the hosting process to load changes.\n${String(out).slice(0,1200)}`)})}},
 {command:"shutdown",aliases:["stop","kill"],category:"owner",owner:!0,execute:async(s,m,{reply:r})=>{await r("🔴 Disconnecting this WhatsApp session only...");setTimeout(()=>{s._manualDisconnect=true;try{s.logout()}catch(e){try{s.end(undefined)}catch{}}},1500)}},
 {command:"eval",aliases:[">","exec"],category:"owner",owner:!0,execute:async(s,m,{args:a,reply:r})=>{if(!a[0])return r("❌ Code?");try{let res=eval(a.join(" "));typeof res==='object'&&(res=JSON.stringify(res,null,2));r(`✅ ${String(res).substring(0,1000)}`)}catch(e){r(`❌ ${e.message}`)}}},
-{command:"bc",aliases:["broadcast"],category:"owner",owner:!0,execute:async(s,m,{args:a,reply:r})=>{if(!a[0])return r("❌ Msg?");let msg=a.join(" "),chats=Object.keys(await s.groupFetchAllParticipating());if(!chats.length)return r("❌ No groups.");r(`📢 ${chats.length} groups...`);let ok=0,fl=0;for(let c of chats){try{await s.sendMessage(c,{text:`📢 BROADCAST\n\n${msg}`});ok++}catch{fl++};await new Promise(r=>setTimeout(r,500))}r(`✅ ${ok} | ❌ ${fl}`)}},
+
+// 🎯 .bc (Contacts ONLY - Includes people you haven't chatted with)
+{command:"bc",aliases:["broadcast"],category:"owner",owner:!0,execute:async(s,m,{args:a,reply:r})=>{
+    if(!a[0]) return r("❌ *Usage:* .bc <message>\n\nSends to all saved contacts.");
+    let msg=a.join(" ");
+    
+    // Get all contacts from WhatsApp's internal storage
+    let contacts = Object.keys(s.store.contacts || {});
+    
+    // Filter out groups and status
+    contacts = contacts.filter(jid => jid.endsWith('@s.whatsapp.net'));
+    
+    if(!contacts.length) {
+        return r("❌ No contacts found. Make sure the bot is connected and has synced contacts.");
+    }
+    
+    await r(`📢 Sending broadcast to ${contacts.length} contacts (safe mode)...`);
+    
+    let ok = 0, fl = 0;
+    for(let c of contacts){
+        try {
+            await s.sendMessage(c, { text: `📢 *BROADCAST*\n\n${msg}` });
+            ok++;
+        } catch(e) { fl++; }
+        // 🎯 CRITICAL: 2 second delay prevents WhatsApp ban
+        await new Promise(res => setTimeout(res, 2000));
+    }
+    
+    r(`✅ *Broadcast Complete*\n\n👥 Contacts: ${ok} sent, ${fl} failed`);
+}},
+
+// 🎯 .bcgc (Groups ONLY)
+{command:"bcgc",aliases:["broadcastgc"],category:"owner",owner:!0,execute:async(s,m,{args:a,reply:r})=>{
+    if(!a[0]) return r("❌ *Usage:* .bcgc <message>\n\nSends to all joined groups.");
+    let msg=a.join(" ");
+    
+    // Get all groups
+    let groups = Object.keys(await s.groupFetchAllParticipating());
+    
+    if(!groups.length) return r("❌ No groups found.");
+    
+    await r(`📢 Sending broadcast to ${groups.length} groups (safe mode)...`);
+    
+    let ok = 0, fl = 0;
+    for(let g of groups){
+        try {
+            await s.sendMessage(g, { text: `📢 *BROADCAST*\n\n${msg}` });
+            ok++;
+        } catch(e) { fl++; }
+        // 🎯 CRITICAL: 2 second delay prevents WhatsApp ban
+        await new Promise(res => setTimeout(res, 2000));
+    }
+    
+    r(`✅ *Broadcast Complete*\n\n👥 Groups: ${ok} sent, ${fl} failed`);
+}},
+
 {command:"join",aliases:["enter"],category:"owner",owner:!0,execute:async(s,m,{args:a,reply:r})=>{if(!a[0])return r("❌ Link?");let code=a[0].split('/').pop().replace(/\?.*/,'');try{r(`✅ Joined: ${await s.groupAcceptInvite(code)}`)}catch(e){r(`❌ ${e.message}`)}}},
 {command:"leave",aliases:["exit"],category:"owner",owner:!0,execute:async(s,m,{args:a,reply:r})=>{if(!m.isGroup)return r("❌ Groups only.");if(a[0]==='all'){let chats=Object.keys(await s.groupFetchAllParticipating()),ok=0;for(let c of chats){try{await s.groupLeave(c);ok++}catch{}}r(`✅ Left ${ok} groups.`)}else{try{await s.groupLeave(m.chat)}catch(e){r(`❌ ${e.message}`)}}}},
 {command:"block",category:"owner",owner:!0,execute:async(s,m,{args:a,reply:r})=>{let target;if(m.isGroup){if(!a[0]&&!m.quoted)return r("❌ Tag a user or reply to their message.");target=T(a[0],m)}else{target=a[0]?T(a[0],m):m.chat}if(!target||target===s.user.id)return r("❌ Invalid target.");let blockJid=target;if(m.isGroup){try{const meta=await s.groupMetadata(m.chat),num=target.split('@')[0].replace(/[^0-9]/g,''),p=meta.participants.find(x=>{const id=x.id?x.id.split('@')[0].replace(/[^0-9]/g,''):'',pn=x.phoneNumber?x.phoneNumber.split('@')[0].replace(/[^0-9]/g,''):'',lid=x.lid?x.lid.split('@')[0].replace(/[^0-9]/g,''):'';return id===num||pn===num||lid===num});if(p){if(p.lid)blockJid=p.lid;else if(p.id)blockJid=p.id}}catch(e){}}try{await s.updateBlockStatus(blockJid,"block");r(`🚫 Blocked @${target.split('@')[0]}`)}catch(e){try{await s.updateBlockStatus(target,"block");r(`🚫 Blocked @${target.split('@')[0]}`)}catch(e2){r(`❌ Failed to block: ${e2.message}`)}}}},
@@ -54,7 +109,7 @@ module.exports=[
         try {
             await s.updateLastSeenPrivacy('none').catch(() => {});
             await s.updateOnlinePrivacy('match_last_seen').catch(() => {});
-            await s.updateReadReceiptsPrivacy('none').catch(() => {}); // 🔥 KILLS BLUE TICKS ACCOUNT-WIDE
+            await s.updateReadReceiptsPrivacy('none').catch(() => {}); 
             await s.sendPresenceUpdate('unavailable').catch(() => {});
             return r(`👻 *Ghost Mode ON*\n\n✅ Last Seen → HIDDEN\n✅ Online → HIDDEN\n✅ Read Receipts → DISABLED (no blue ticks from ANY device)\n✅ Bot stays OFFLINE → sender gets ONE tick\n✅ Bot still replies normally`);
         } catch (e) {
