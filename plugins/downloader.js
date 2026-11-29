@@ -1122,7 +1122,7 @@ module.exports = [
   // GIT CLONE
   {
     command: 'gitclone',
-    aliases: ['git', 'repo'],
+    aliases: ['git'],
     category: 'downloader',
 
     execute: async (s, m, { args, reply, config: c }) => {
