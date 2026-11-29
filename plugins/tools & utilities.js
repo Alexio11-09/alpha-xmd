@@ -7,27 +7,15 @@ const fs = require('fs'), path = require('path'), axios = require('axios'), QR =
 // ======================================================
 // HELPERS
 // ======================================================
-
-// delete a temp file right away (it used to linger for 5 minutes and fill storage)
 const cl = f => { try { fs.unlinkSync(f) } catch {} };
-
-// read a download stream into one Buffer (faster and lighter than Buffer.concat in a loop)
 const rd = async st => { const a = []; for await (const c of st) a.push(c); return Buffer.concat(a) };
-
-// view-once helpers
 const kindOf = t => t.includes('image') ? 'image' : t.includes('video') ? 'video' : 'audio';
 
-// Try, in order:
-//  1. The FULL original message, cached the moment it first arrived (message.js
-//     does this for every view-once message). This has the real mediaKey/directPath,
-//     which the "quoted" copy often lacks.
-//  2. The quoted copy directly - works sometimes (mainly images).
-//  3. Baileys' own downloader as a last resort (can ask the phone to re-upload).
 async function vvFetch(q, t, c) {
   const original = viewonce.get(q.key?.id);
   if (original) {
     const ot = Object.keys(original)[0];
-    try { return await rd(await dl(original[ot], kindOf(ot))); } catch (e) { /* fall through */ }
+    try { return await rd(await dl(original[ot], kindOf(ot))); } catch (e) { }
   }
 
   try { return await rd(await dl(c, kindOf(t))); }
@@ -37,7 +25,7 @@ async function vvFetch(q, t, c) {
 }
 
 const vvError = e => /40[34]|410|gone|not found|expired|no valid media/i.test(String(e.message))
-  ? "❌ WhatsApp no longer has that media. This usually means the bot wasn't running (or wasn't restarted with this fix) when the view-once message first arrived - it needs to be the one that saw it come in."
+  ? "❌ WhatsApp no longer has that media. The bot needs to be running when the message arrives."
   : "❌ Failed: " + String(e.message).slice(0, 120);
 
 const up = async (b, f = 'img.png') => {
@@ -52,8 +40,6 @@ const up = async (b, f = 'img.png') => {
 const A = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const F = ["𝐚𝐛𝐜𝐝𝐞𝐟𝐠𝐡𝐢𝐣𝐤𝐥𝐦𝐧𝐨𝐩𝐪𝐫𝐬𝐭𝐮𝐯𝐰𝐱𝐲𝐳𝐀𝐁𝐂𝐃𝐄𝐅𝐆𝐇𝐈𝐉𝐊𝐋𝐌𝐍𝐎𝐏𝐐𝐑𝐒𝐓𝐔𝐕𝐖𝐗𝐘𝐙", "𝑎𝑏𝑐𝑑𝑒𝑓𝑔ℎ𝑖𝑗𝑘𝑙𝑚𝑛𝑜𝑝𝑞𝑟𝑠𝑡𝑢𝑣𝑤𝑥𝑦𝑧", "𝒂𝒃𝒄𝒅𝒆𝒇𝒈𝒉𝒊𝒋𝒌𝒍𝒎𝒏𝒐𝒑𝒒𝒓𝒔𝒕𝒖𝒗𝒘𝒙𝒚𝒛", "𝓪𝓫𝓬𝓭𝓮𝓯𝓰𝓱𝓲𝓳𝓴𝓵𝓶𝓷𝓸𝓹𝓺𝓻𝓼𝓽𝓾𝓿𝔀𝔁𝔂𝔃", "𝕒𝕓𝕔𝕕𝕖𝕗𝕘𝕙𝕚𝕛𝕜𝕝𝕞𝕟𝕠𝕡𝕢𝕣𝕤𝕥𝕦𝕧𝕨𝕩𝕪𝕫", "𝔞𝔟𝔠𝔡𝔢𝔣𝔤𝔥𝔦𝔧𝔨𝔩𝔪𝔫𝔬𝔭𝔮𝔯𝔰𝔱𝔲𝔳𝔴𝔵𝔶𝔷", "𝖆𝖇𝖈𝖉𝖊𝖋𝖌𝖍𝖎𝖏𝖐𝖑𝖒𝖓𝖔𝖕𝖖𝖗𝖘𝖙𝖚𝖛𝖜𝖝𝖞𝖟", "𝗮𝗯𝗰𝗱𝗲𝗳𝗴𝗵𝗶𝗷𝗸𝗹𝗺𝗻𝗼𝗽𝗾𝗿𝘀𝘁𝘂𝘃𝘄𝘅𝘆𝘇", "𝘢𝘣𝘤𝘥𝘦𝘧𝘨𝘩𝘪𝘫𝘬𝘭𝘮𝘯𝘰𝘱𝘲𝘳𝘴𝘵𝘶𝘷𝘸𝘹𝘺𝘻", "ⓐⓑⓒⓓⓔⓕⓖⓗⓘⓙⓚⓛⓜⓝⓞⓟⓠⓡⓢⓣⓤⓥⓦⓧⓨⓩ", "🄰🄱🄲🄳🄴🄵🄶🄷🄸🄹🄺🄻🄼🄽🄾🄿🅀🅁🅂🅃🅄🅅🅆🅇🅈🅉"];
 
-// The fancy letters are outside the basic character range, so split them
-// into whole characters first (the old code cut them in half and printed garbage).
 function ct(t, m) {
   const g = Array.from(m);
   let r = '';
@@ -64,7 +50,6 @@ function ct(t, m) {
   return r;
 }
 
-// Work out who a command is aimed at: mention > replied message > number > chat/sender
 async function resolveTarget(s, m, args) {
   let t = m.mentionedJid && m.mentionedJid.length > 0 ? m.mentionedJid[0]
     : (m.quoted && m.quoted.sender ? m.quoted.sender
@@ -91,11 +76,9 @@ async function resolveTarget(s, m, args) {
       try { await s.profilePictureUrl(fb, 'image'); t = fb; } catch (e) {}
     }
   }
-
   return t;
 }
 
-// Where to send "private" results: the person who ran the command
 async function resolveDest(s, m) {
   let dest = m.key.participantAlt || (!m.isGroup && m.key.remoteJidAlt) || m.key.participant || m.participant || m.sender;
   dest = dest.toString().split(':')[0];
@@ -112,7 +95,6 @@ async function resolveDest(s, m) {
       }
     } catch (e) {}
   }
-
   return dest;
 }
 
@@ -125,9 +107,66 @@ const ffconv = (input, output, opts = []) => new Promise((res, rej) => ffmpeg(in
 
 // ======================================================
 // COMMANDS
-// (.lyrics and .img now live in the downloader plugin)
 // ======================================================
 module.exports = [
+
+// 🎯 NEW: GET ID FROM LINK (Instructions if no link)
+{ command: "getid", category: "tools", execute: async (s, m, { args, reply }) => {
+  const link = args[0];
+
+  if (!link) {
+    return reply(
+      `🆔 *Get Channel / Group ID*\n\n` +
+      `This command extracts the internal JID from a WhatsApp invite link.\n\n` +
+      `*Usage:*\n` +
+      `• .getid <group_link>\n` +
+      `• .getid <channel_link>\n\n` +
+      `*Examples:*\n` +
+      `• .getid https://chat.whatsapp.com/AbCdEf...\n` +
+      `• .getid https://whatsapp.com/channel/0029Vb9xhaO72WTqiKkTD03U`
+    );
+  }
+
+  try {
+    // 1. Group Link
+    if (link.includes('chat.whatsapp.com')) {
+      const code = link.split('/').pop().split('?')[0];
+      await reply('🔍 *Fetching group info...*');
+      const metadata = await s.groupGetInviteInfo(code);
+      return reply(
+        `✅ *Group Info Found*\n\n` +
+        `📢 *Name:* ${metadata.subject || 'Unknown'}\n` +
+        `🆔 *ID (JID):* \`${metadata.id}\`\n\n` +
+        `_Use this ID to interact with this group._`
+      );
+    }
+
+    // 2. Channel Link
+    if (link.includes('/channel/')) {
+      const code = link.split('/channel/')[1].split('?')[0].split('/')[0];
+      await reply('🔍 *Fetching channel info...*');
+      const metadata = await s.newsletterMetadata("invite", code);
+      
+      if (!metadata || !metadata.id) {
+        return reply('❌ Could not fetch channel details. Make sure the link is valid.');
+      }
+
+      return reply(
+        `✅ *Channel Info Found*\n\n` +
+        `📢 *Name:* ${metadata.name || 'Unknown'}\n` +
+        `🆔 *ID (Numeric):* \`${metadata.id}\`\n` +
+        `🔗 *JID:* \`${metadata.id}@newsletter\`\n\n` +
+        `_Use the numeric ID in your config.js_`
+      );
+    }
+
+    return reply("❌ Unsupported link. Send a group link or channel link.\n\n*Example:*\n.getid https://chat.whatsapp.com/...\n.getid https://whatsapp.com/channel/...");
+
+  } catch (e) {
+    console.log('[GETID] Error:', e.message);
+    reply(`❌ Failed to fetch info: ${e.message}`);
+  }
+} },
 
 { command: "calc", category: "tools", execute: (s, m, { args, reply }) => {
   if (!args[0]) return reply("❌ .calc 2+2");
@@ -219,11 +258,6 @@ module.exports = [
   } catch (e) { console.log("GetPP2 Err:", e.message); }
 } },
 
-{ command: "getid", category: "tools", execute: (s, m, { reply }) => {
-  const t = m.mentionedJid?.[0] || m.quoted?.sender || m.sender;
-  reply(`🆔 ${t.split('@')[0]}`);
-} },
-
 { command: "getlink", category: "tools", group: true, admin: true, execute: async (s, m, { reply }) => {
   try { const c = await s.groupInviteCode(m.chat); reply(`🔗 https://chat.whatsapp.com/${c}`) } catch { reply("❌ Need admin") }
 } },
@@ -244,7 +278,6 @@ module.exports = [
 
 { command: "removebg", category: "tools", execute: async (s, m, { args, reply }) => {
   if (!m.quoted) return reply("❌ Reply image");
-  // Use the REMOVEBG_KEY environment variable if set, otherwise the key typed after the command
   const key = process.env.REMOVEBG_KEY || args[0];
   if (!key) return reply("❌ .removebg <remove.bg API key>  (reply to an image)");
   const q = m.quoted;
