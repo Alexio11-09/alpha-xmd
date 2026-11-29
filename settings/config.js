@@ -54,8 +54,8 @@ const config = {
 
     // 📢 CHANNEL / NEWSLETTER
     newsletter: {
-        name: "ALPHA_XMD_UPDATES",
-        id: "120363406868236363"
+        name: "❖ 𝗔𝗟𝗣𝗛𝗔_𝗫𝗠𝗗_𝗨𝗣𝗗𝗔𝗧𝗘𝗦 ❖",
+        id: "120363433050629463"
     }
 
 }
