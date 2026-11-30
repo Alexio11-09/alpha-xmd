@@ -22,7 +22,7 @@ function runtime(seconds) {
 // ======================================================
 // MENU IMAGE: download/read once, then reuse the Buffer
 // ======================================================
-// 🎄 A different picture each time .menu is called, picked at random from this list.
+
 const MENU_IMAGES = [
     'https://files.catbox.moe/tbw1kw.png',
     'https://files.catbox.moe/yj70un.png',
@@ -32,7 +32,7 @@ const MENU_IMAGES = [
     'https://files.catbox.moe/xtluz8.png'
 ];
 
-const menuImgCache = new Map(); // url -> Buffer (each one only downloaded once, then reused)
+const menuImgCache = new Map();
 
 async function getMenuImg() {
     const src = MENU_IMAGES.length ? R(MENU_IMAGES) : config.thumbUrl;
@@ -51,7 +51,6 @@ async function getMenuImg() {
         buf = fs.readFileSync(src);
     }
 
-    // Only keep it in memory if it is reasonably small
     if (buf.length < 300 * 1024) menuImgCache.set(src, buf);
     return buf;
 }
@@ -59,17 +58,17 @@ async function getMenuImg() {
 // ======================================================
 // COUNTRY DETECTION
 // ======================================================
+
 const getCountry = async (m, sock) => {
     try {
-        // Baileys 7 puts the real phone JID in these fields when the sender is a LID
         let jid = m.key?.participantAlt || m.key?.remoteJidAlt || m.sender;
         let num = jid.split('@')[0].split(':')[0].replace(/[^0-9]/g, '');
 
-        // Rare fallback: only fetch group metadata if we still only have a LID
         if ((jid.includes('@lid') || num.length < 9) && m.isGroup) {
             const md = await sock.groupMetadata(m.chat);
             const p = md.participants.find(x => x.id === m.sender || x.lid === m.sender);
             const real = p?.phoneNumber || (p?.jid && !p.jid.includes('@lid') ? p.jid : '');
+
             if (real) num = real.split('@')[0].replace(/[^0-9]/g, '');
         }
 
@@ -91,6 +90,7 @@ const getCountry = async (m, sock) => {
 // ======================================================
 // 🎄 RANDOM GREETINGS & QUOTES
 // ======================================================
+
 const GREETINGS = [
     "🎄 *Merry Christmas,*",
     "🎅 *Ho Ho Ho,*",
@@ -109,8 +109,9 @@ const QUOTES = [
 ];
 
 // ======================================================
-// ✨ FONT STYLER (plain letters/digits -> bold unicode, used for section titles)
+// ✨ FONT STYLER
 // ======================================================
+
 const FONT_MAP = {
     'a': '𝗮', 'b': '𝗯', 'c': '𝗰', 'd': '𝗱', 'e': '𝗲', 'f': '𝗳', 'g': '𝗴', 'h': '𝗵',
     'i': '𝗶', 'j': '𝗷', 'k': '𝗸', 'l': '𝗹', 'm': '𝗺', 'n': '𝗻', 'o': '𝗼', 'p': '𝗽',
@@ -131,31 +132,35 @@ function stylish(text) {
 // ======================================================
 // 🎄 CHRISTMAS COUNTDOWN
 // ======================================================
+
 function daysUntilChristmas(now) {
-    const year = now.getMonth() === 11 && now.getDate() > 25 ? now.getFullYear() + 1 : now.getFullYear();
+    const year = now.getMonth() === 11 && now.getDate() > 25
+        ? now.getFullYear() + 1
+        : now.getFullYear();
+
     const xmas = new Date(year, 11, 25);
-    const diff = Math.ceil((xmas.setHours(0, 0, 0, 0) - new Date(now).setHours(0, 0, 0, 0)) / 86400000);
+    const diff = Math.ceil(
+        (xmas.setHours(0, 0, 0, 0) - new Date(now).setHours(0, 0, 0, 0)) / 86400000
+    );
 
     if (diff === 0) return "🎅 IT'S CHRISTMAS DAY! 🎁";
     if (diff < 0) return "🎉 Hope you had a merry Christmas!";
+
     return `🎄 ${diff} day${diff === 1 ? '' : 's'} until Christmas!`;
 }
 
 // ======================================================
 // MENU SECTIONS
-// Move a command to another category by moving its name between these lists.
-//  - Commands that do not exist (plugin missing or not loaded) are hidden automatically.
-//  - Commands that DO exist but are not listed here show up under "MORE COMMANDS".
-//  - A name only appears once (the first section that lists it wins).
 // ======================================================
+
 const SECTIONS = [
-  { title: '📊 GENERAL', cat: ['general', 'main'], cmds: ['menu', 'ping', 'alive', 'info', 'owner', 'repo', 'pair'] },
+  { title: '📊 GENERAL', cat: ['general', 'main'], cmds: ['menu', 'ping', 'alive', 'info', 'owner', 'repo', 'pair', 'moto'] },
 
   { title: '👑 OWNER', cat: ['owner'], cmds: ['update', 'restart', 'shutdown', 'eval', 'bc', 'join', 'leave', 'block', 'unblock', 'blocklist', 'pm', 'addowner', 'delowner', 'owners', 'getchannel', 'anticall', 'poststatus', 'cleartmp', 'clearsession', 'sudo', 'clear', 'tostatus', 'toviewonce', 'autobio', 'channel', 'disk', 'deljunk'] },
 
   { title: '👥 GROUP', cat: ['group'], cmds: ['tagall', 'kick', 'add', 'promote', 'demote', 'mute', 'unmute', 'hidetag', 'groupinfo', 'grouplink', 'getlink', 'revokelink', 'welcome on/off', 'goodbye on/off', 'antilink', 'antidemote', 'antisticker', 'antitag', 'antiforeign', 'antibot', 'antigroupmention', 'antistatusgroupmention', 'poll', 'listadmin', 'tagadmin', 'vcf', 'promoteall', 'demoteall', 'kickinactive', 'approveall', 'approve', 'disapproveall', 'invite', 'gcstatus', 'getname', 'getdeskgc', 'getppgc', 'setppgc', 'listactive', 'listinactive', 'totalmembers', 'addcode', 'delcode', 'listcode', 'removes', 'mediatag', 'ban', 'unban', 'banlist'] },
 
-  { title: '⚙️ SETTINGS', cat: ['setting'], cmds: ['mode', 'autoread', 'autotyping', 'autorecording', 'autoreact', 'autostatus', 'antiblock', 'ghost', 'antiedit', 'antidelete', 'autoreply', 'autosticker', 'autovoice', 'dmblocker', 'antispam', 'chatbot', 'autosavestatus', 'lastseen', 'ppprivacy', 'readreceipts'] },
+  { title: '⚙️ SETTINGS', cat: ['setting'], cmds: ['mode', 'autoread', 'autotyping', 'aut recording', 'autoreact', 'autostatus', 'antiblock', 'ghost', 'antiedit', 'antidelete', 'autoreply', 'autosticker', 'autovoice', 'dmblocker', 'antispam', 'chatbot', 'autosavestatus', 'lastseen', 'ppprivacy', 'readreceipts'] },
 
   { title: '📥 DOWNLOADER', cat: ['download'], cmds: ['play', 'video', 'tiktok', 'instagram', 'facebook', 'pindl', 'spotify', 'mediafire', 'gitclone', 'apk', 'ringtone', 'wallpaper', 'img', 'shazam', 'yts', 'ytpost', 'gdrive', 'movie'] },
 
@@ -198,117 +203,164 @@ const SECTIONS = [
   { title: '🖥️ CPANEL', cat: ['cpanel', 'panel', 'hosting'], cmds: ['addserver', 'delserver', 'listservers', 'sendpanel', '1gb…9gb', 'unli', 'admin', 'addprem', 'delprem', 'premiumlist', 'bothosting'] }
 ];
 
-// The loaded commands (message.js exports them). Returns null if they are not available.
-function getRegistry() {
-  try {
-    const list = require('../../message').commands;
-    if (!Array.isArray(list) || !list.length) return null;
+// ======================================================
+// COMMAND REGISTRY
+// ======================================================
 
-    const names = new Set();
-    for (const c of list) {
-      names.add(String(c.command).toLowerCase());
-      for (const a of c.aliases || []) names.add(String(a).toLowerCase());
+function getRegistry() {
+    try {
+        const list = require('../../message').commands;
+        if (!Array.isArray(list) || !list.length) return null;
+
+        const names = new Set();
+
+        for (const c of list) {
+            names.add(String(c.command).toLowerCase());
+
+            for (const a of c.aliases || []) {
+                names.add(String(a).toLowerCase());
+            }
+        }
+
+        return { list, names };
+    } catch {
+        return null;
     }
-    return { list, names };
-  } catch {
-    return null;
-  }
 }
 
-// "welcome on/off" -> "welcome", "1gb…9gb" -> "1gb", "hentai 🔞" -> "hentai"
 const baseName = entry => entry.split(/[\s…]/)[0].toLowerCase();
 
-// "1gb…9gb" -> ["1gb","2gb",...,"9gb"]  (any other entry -> null)
 function expandRange(entry) {
-  const r = /^(\d+)([a-z]+)…(\d+)([a-z]+)$/i.exec(entry);
-  if (!r || r[2].toLowerCase() !== r[4].toLowerCase()) return null;
-  const from = +r[1], to = +r[3];
-  if (to < from || to - from > 50) return null;
-  return Array.from({ length: to - from + 1 }, (_, i) => `${from + i}${r[2].toLowerCase()}`);
+    const r = /^(\d+)([a-z]+)…(\d+)([a-z]+)$/i.exec(entry);
+
+    if (!r || r[2].toLowerCase() !== r[4].toLowerCase()) return null;
+
+    const from = +r[1];
+    const to = +r[3];
+
+    if (to < from || to - from > 50) return null;
+
+    return Array.from(
+        { length: to - from + 1 },
+        (_, i) => `${from + i}${r[2].toLowerCase()}`
+    );
 }
 
-// 🎄 CHRISTMAS BORDERS, with the category name in bold unicode (the leading emoji stays plain)
 const box = (title, items) => {
     const parts = title.split(' ');
     const emoji = parts[0];
     const styledTitle = `${emoji} ${stylish(parts.slice(1).join(' '))}`;
+
     return `❅───「 ${styledTitle} 」───❅\n${items.map(i => `│ 🎁 .${i}`).join('\n')}\n❆───────────────❆`;
 };
 
-// pick a section for a command that is not listed above, from the command's own "category"
 function sectionByCategory(category) {
-  const c = String(category || '').toLowerCase().replace(/[^a-z]/g, '');
-  if (!c) return null;
-  return SECTIONS.find(sec => (sec.cat || []).some(k => c.startsWith(k))) || null;
+    const c = String(category || '').toLowerCase().replace(/[^a-z]/g, '');
+
+    if (!c) return null;
+
+    return SECTIONS.find(sec =>
+        (sec.cat || []).some(k => c.startsWith(k))
+    ) || null;
 }
 
 function buildSections() {
-  const reg = getRegistry();
-  const shown = new Set();     // names already printed (a command appears only once)
-  const listed = new Set();    // every name mentioned in SECTIONS
-  const out = [];
+    const reg = getRegistry();
+    const shown = new Set();
+    const listed = new Set();
+    const out = [];
 
-  for (const sec of SECTIONS) {
-    for (const e of sec.cmds) {
-      for (const n of (expandRange(e) || [baseName(e)])) listed.add(n);
-    }
-  }
-
-  // commands that exist but are not in any list: put them in the section matching their category
-  const auto = new Map();      // section title -> [names]
-  const extra = [];            // no matching section -> MORE COMMANDS
-
-  if (reg) {
-    for (const c of reg.list) {
-      if (c.hidden) continue;
-      const all = [String(c.command).toLowerCase(), ...(c.aliases || []).map(a => String(a).toLowerCase())];
-      if (all.some(n => listed.has(n))) continue;
-
-      const sec = sectionByCategory(c.category);
-      if (sec) {
-        if (!auto.has(sec.title)) auto.set(sec.title, []);
-        auto.get(sec.title).push(c.command);
-      } else if (!extra.includes(c.command)) {
-        extra.push(c.command);
-      }
-    }
-  }
-
-  for (const sec of SECTIONS) {
-    const items = [];
-
-    for (const entry of sec.cmds) {
-      const range = expandRange(entry);
-
-      if (range) {
-        // show only the numbers that really exist, e.g. "2gb…9gb"
-        const have = range.filter(n => !shown.has(n) && (!reg || reg.names.has(n)));
-        if (!have.length) continue;
-        have.forEach(n => shown.add(n));
-        items.push(have.length > 1 ? `${have[0]}…${have[have.length - 1]}` : have[0]);
-        continue;
-      }
-
-      const base = baseName(entry);
-      if (shown.has(base)) continue;
-      if (reg && !reg.names.has(base)) continue;   // command is not loaded -> hide it
-      shown.add(base);
-      items.push(entry);
+    for (const sec of SECTIONS) {
+        for (const e of sec.cmds) {
+            for (const n of (expandRange(e) || [baseName(e)])) {
+                listed.add(n);
+            }
+        }
     }
 
-    for (const name of auto.get(sec.title) || []) {
-      if (!shown.has(name.toLowerCase())) { shown.add(name.toLowerCase()); items.push(name); }
+    const auto = new Map();
+    const extra = [];
+
+    if (reg) {
+        for (const c of reg.list) {
+            if (c.hidden) continue;
+
+            const all = [
+                String(c.command).toLowerCase(),
+                ...(c.aliases || []).map(a => String(a).toLowerCase())
+            ];
+
+            if (all.some(n => listed.has(n))) continue;
+
+            const sec = sectionByCategory(c.category);
+
+            if (sec) {
+                if (!auto.has(sec.title)) auto.set(sec.title, []);
+                auto.get(sec.title).push(c.command);
+            } else if (!extra.includes(c.command)) {
+                extra.push(c.command);
+            }
+        }
     }
 
-    if (items.length) out.push(box(sec.title, items));
-  }
+    for (const sec of SECTIONS) {
+        const items = [];
 
-  if (extra.length) out.push(box('🆕 MORE COMMANDS', extra));
+        for (const entry of sec.cmds) {
+            const range = expandRange(entry);
 
-  return out.join('\n\n');
+            if (range) {
+                const have = range.filter(n =>
+                    !shown.has(n) && (!reg || reg.names.has(n))
+                );
+
+                if (!have.length) continue;
+
+                have.forEach(n => shown.add(n));
+
+                items.push(
+                    have.length > 1
+                        ? `${have[0]}…${have[have.length - 1]}`
+                        : have[0]
+                );
+
+                continue;
+            }
+
+            const base = baseName(entry);
+
+            if (shown.has(base)) continue;
+            if (reg && !reg.names.has(base)) continue;
+
+            shown.add(base);
+            items.push(entry);
+        }
+
+        for (const name of auto.get(sec.title) || []) {
+            if (!shown.has(name.toLowerCase())) {
+                shown.add(name.toLowerCase());
+                items.push(name);
+            }
+        }
+
+        if (items.length) out.push(box(sec.title, items));
+    }
+
+    if (extra.length) out.push(box('🆕 MORE COMMANDS', extra));
+
+    return out.join('\n\n');
 }
 
+// ======================================================
+// GENERAL COMMANDS
+// ======================================================
+
 module.exports = [
+
+    // ==================================================
+    // MENU - ORIGINAL CODE, UNCHANGED
+    // ==================================================
+
     {
         command: "menu",
         aliases: ["help", "commands"],
@@ -320,12 +372,14 @@ module.exports = [
                 }, { quoted: m });
 
                 await new Promise(resolve => setTimeout(resolve, 450));
+
                 await sock.sendMessage(m.chat, {
                     text: "❄️ *Wrapping presents...* 🎁\n\n🎅 ▓▓▓▓▓░░░░░ 50%",
                     edit: loadMsg.key
                 });
 
                 await new Promise(resolve => setTimeout(resolve, 450));
+
                 await sock.sendMessage(m.chat, {
                     text: "🎅 *Merry Christmas! Here is your menu.* 🎄\n\n⭐ ▓▓▓▓▓▓▓▓▓▓ 100%",
                     edit: loadMsg.key
@@ -365,9 +419,13 @@ ${config.settings.footer}
 🎄 Merry Christmas from ${config.settings.title}! ❄️✨
 `;
 
-                // Menu image comes from a cached Buffer (falls back to text if it can't be loaded)
                 let image = null;
-                try { image = await getMenuImg(); } catch (e) { console.log("Menu image error:", e.message); }
+
+                try {
+                    image = await getMenuImg();
+                } catch (e) {
+                    console.log("Menu image error:", e.message);
+                }
 
                 if (image) {
                     await send({ image, caption: menu });
@@ -377,112 +435,260 @@ ${config.settings.footer}
 
             } catch (err) {
                 console.log("Menu error:", err);
-                await sock.sendMessage(m.chat, { text: "❌ Menu failed to load" }, { quoted: m });
+
+                await sock.sendMessage(
+                    m.chat,
+                    { text: "❌ Menu failed to load" },
+                    { quoted: m }
+                );
             }
         }
     },
+
+    // ==================================================
+    // PING - UPGRADED
+    // ==================================================
 
     {
         command: "ping",
         aliases: ["p"],
         category: "general",
         execute: async (sock, m, { reply }) => {
-            const latency = m.messageTimestamp ? (Date.now() - (m.messageTimestamp * 1000)) : '??';
-            const pings = [
-                `🔔 Pong! ${latency}ms — faster than Santa's sleigh.`,
-                `❄️ ${latency}ms — ice cold speed.`,
-                `🎁 ${latency}ms — unwrapped and delivered fast.`,
-                `🎄 ${latency}ms — straight from the North Pole.`,
-                `🤖 ${latency}ms — beep boop, I'm alive and jolly!`
-            ];
-            reply(R(pings));
+            const latency = m.messageTimestamp
+                ? Math.max(
+                    0,
+                    Date.now() - (Number(m.messageTimestamp) * 1000)
+                )
+                : null;
+
+            const bars = latency === null
+                ? "N/A"
+                : latency < 200
+                    ? "▰▰▰▰▰ Excellent"
+                    : latency < 500
+                        ? "▰▰▰▱▱ Good"
+                        : latency < 1000
+                            ? "▰▰▱▱▱ Fair"
+                            : "▰▱▱▱▱ Slow";
+
+            const text = `
+⚡ *${config.settings?.title || "ALPHA XMD"} — PING*
+
+🚀 *Response:* ${latency === null ? "Unavailable" : `${latency} ms`}
+📡 *Connection:* ${bars}
+🟢 *Status:* Online
+
+> Powered by Alpha XMD.
+`;
+
+            return reply(text.trim());
         }
     },
+
+    // ==================================================
+    // ALIVE - UPGRADED
+    // ==================================================
 
     {
         command: "alive",
         aliases: ["online", "test"],
         category: "general",
         execute: async (sock, m, { reply }) => {
+            const memory = process.memoryUsage();
             const uptime = runtime(process.uptime());
-            const memory = (process.memoryUsage().heapUsed / 1024 / 1024).toFixed(2);
-            const ping = m.messageTimestamp ? (Date.now() - (m.messageTimestamp * 1000)) : '??';
 
-            const quotes = [
-                `🎄 I'm alive and jolly! ⏳ Uptime: ${uptime} | 🧠 RAM: ${memory}MB | 📡 Ping: ${ping}ms`,
-                `🔔 Reporting for duty! Uptime: ${uptime} | Ping: ${ping}ms | RAM: ${memory}MB`,
-                `❄️ Still frosty and running. Uptime: ${uptime} | Ping: ${ping}ms`,
-                `🎅 Ho ho ho, I'm online! Uptime: ${uptime} | Memory: ${memory}MB`,
-                `🎁 Wrapped up and ready. Uptime: ${uptime} | Ping: ${ping}ms`
-            ];
+            const heap = (memory.heapUsed / 1024 / 1024).toFixed(2);
+            const rss = (memory.rss / 1024 / 1024).toFixed(2);
+            const external = (memory.external / 1024 / 1024).toFixed(2);
 
-            reply(R(quotes));
+            const text = `
+╭━━〔 ⚡ *${config.settings?.title || "ALPHA XMD"}* 〕━━╮
+┃
+┃ 🟢 *Status:* Fully Online
+┃ ⏳ *Uptime:* ${uptime}
+┃ 🧠 *Heap Memory:* ${heap} MB
+┃ 💾 *RAM Usage:* ${rss} MB
+┃ 📦 *External Memory:* ${external} MB
+┃ 🔧 *Node.js:* ${process.version}
+┃ 💻 *Platform:* ${os.platform()}
+┃
+╰━━━━━━━━━━━━━━━━━━╯
+
+> Alpha XMD is active and ready.
+`;
+
+            return reply(text.trim());
         }
     },
+
+    // ==================================================
+    // INFO - UPGRADED
+    // ==================================================
 
     {
         command: "info",
         aliases: ["botinfo", "status"],
         category: "general",
         execute: async (sock, m, { reply }) => {
-            const uptime = runtime(process.uptime());
-            const memory = (process.memoryUsage().heapUsed / 1024 / 1024).toFixed(2);
-            const platform = os.platform();
-            const hostname = os.hostname();
-            const nodeVersion = process.version;
-            const botName = config.settings?.title || 'Alpha Bot';
-            const owner = config.owner?.[0] || 'Unknown';
-            const ownerJid = owner.includes('@') ? owner : owner + '@s.whatsapp.net';
+            const memory = process.memoryUsage();
 
-            const infos = [
-                `🎄 *${botName} Info*\n\n⏳ Uptime: ${uptime}\n🧠 Memory: ${memory} MB\n💻 Platform: ${platform}\n🖥️ Host: ${hostname}\n🔧 Node.js: ${nodeVersion}\n👑 Owner: @${owner}`,
-                `❄️ *Bot Status*\n\n🟢 Status: Online\n⏱️ Running: ${uptime}\n📡 Ping: Fast\n🧠 RAM: ${memory}MB\n👤 Owner: @${owner}`,
-                `🎁 *Technical Info*\n\n⚡ Uptime: ${uptime}\n💾 Memory: ${memory}MB\n🖥️ OS: ${platform}\n🔢 Node: ${nodeVersion}\n👑 @${owner}`
-            ];
+            const owner = String(config.owner?.[0] || "Unknown");
+            const ownerNumber = owner.replace(/[^0-9]/g, "");
+            const ownerTag = ownerNumber
+                ? `@${ownerNumber}`
+                : "Not configured";
 
-            reply(R(infos), { mentions: [ownerJid] });
+            const ownerJid = ownerNumber
+                ? `${ownerNumber}@s.whatsapp.net`
+                : null;
+
+            const text = `
+╭━━〔 🤖 *BOT INFORMATION* 〕━━╮
+┃
+┃ 🤖 *Name:* ${config.settings?.title || "Alpha XMD"}
+┃ 👑 *Owner:* ${ownerTag}
+┃ 🟢 *Status:* Online
+┃ ⏳ *Uptime:* ${runtime(process.uptime())}
+┃
+┃ ⚙️ *SYSTEM DETAILS*
+┃ 💻 *Platform:* ${os.platform()}
+┃ 🖥️ *Architecture:* ${os.arch()}
+┃ 🔧 *Node.js:* ${process.version}
+┃ 🧠 *Heap:* ${(memory.heapUsed / 1048576).toFixed(2)} MB
+┃ 💾 *RAM:* ${(memory.rss / 1048576).toFixed(2)} MB
+┃
+╰━━━━━━━━━━━━━━━━━━━━╯
+
+> Developed and maintained by Alpha.
+`;
+
+            return reply(text.trim(), {
+                mentions: ownerJid ? [ownerJid] : []
+            });
         }
     },
+
+    // ==================================================
+    // OWNER - CONTACT CARD + DIRECT CHAT LINK
+    // ==================================================
 
     {
         command: "owner",
         aliases: ["creator", "dev"],
         category: "general",
         execute: async (sock, m, { reply }) => {
-            const ownerNumber = config.owner?.[0] || 'Unknown';
-            const ownerName = config.settings?.title?.split(' ')[0] || 'Alpha';
-            const ownerJid = ownerNumber.includes('@') ? ownerNumber : ownerNumber + '@s.whatsapp.net';
+            const ownerNumber = "263784969735";
+            const ownerName = "Alpha";
 
-            const messages = [
-                `🎅 *Owner:* @${ownerNumber}\n👤 *Name:* ${ownerName}\n\n💬 DM anytime.`,
-                `🎄 *The Boss*\n📞 @${ownerNumber}\n👤 ${ownerName}\n\nMessage for business/support.`,
-                `🎁 *Contact*\n👤 ${ownerName}\n📱 @${ownerNumber}\n\nDMs open.`,
-                `❄️ *Bot Creator*\n${ownerName}\n📞 @${ownerNumber}\n\nReach out anytime.`
-            ];
+            const vcard = [
+                "BEGIN:VCARD",
+                "VERSION:3.0",
+                `FN:${ownerName}`,
+                "ORG:Alpha XMD",
+                `TEL;type=CELL;type=VOICE;waid=${ownerNumber}:+${ownerNumber}`,
+                "END:VCARD"
+            ].join("\n");
 
-            reply(R(messages), { mentions: [ownerJid] });
+            try {
+                await sock.sendMessage(
+                    m.chat,
+                    {
+                        contacts: {
+                            displayName: ownerName,
+                            contacts: [
+                                {
+                                    displayName: ownerName,
+                                    vcard
+                                }
+                            ]
+                        }
+                    },
+                    { quoted: m }
+                );
+
+                return await sock.sendMessage(
+                    m.chat,
+                    {
+                        text: `💬 *Message Alpha directly:*\nhttps://wa.me/${ownerNumber}`
+                    },
+                    { quoted: m }
+                );
+
+            } catch (error) {
+                console.error("[OWNER CONTACT ERROR]", error);
+                return reply(
+                    `❌ Could not send the owner contact card.\n\n📞 Owner: +${ownerNumber}\n💬 https://wa.me/${ownerNumber}`
+                );
+            }
         }
     },
+
+    // ==================================================
+    // MOTO - ALPHA XMD MOTTO
+    // ==================================================
+
+    {
+        command: "moto",
+        aliases: ["motto", "tagline"],
+        category: "general",
+        execute: async (sock, m, { reply }) => {
+            const text = `
+╭━━━〔 ⚡ *ALPHA XMD* 〕━━━╮
+┃
+┃  "Built with intelligence.
+┃   Driven by innovation.
+┃   Defined by execution."
+┃
+┃  ⚙️ *Code. Create. Conquer.*
+┃
+╰━━━━━━━━━━━━━━━━━━━━╯
+`;
+
+            return reply(text.trim());
+        }
+    },
+
+    // ==================================================
+    // REPO - PRIVATE REPOSITORY MESSAGE
+    // ==================================================
 
     {
         command: "repo",
         aliases: ["source", "github", "sc"],
         category: "general",
         execute: async (sock, m, { reply }) => {
-            const repoLink = "https://github.com/Alexio11-09/alpha-xmd";
-            const ownerName = "Alpha";
-            const ownerContact = "wa.me/263784969735";
-            const botName = config.settings?.title || "Alpha Bot";
+            const ownerNumber = "263784969735";
+            const botName = config.settings?.title || "Alpha XMD";
 
-            const texts = [
-                `🎄 *${botName} – Source Code*\n\n🔗 *Repo:* ${repoLink}\n👤 *Owner:* ${ownerName}\n📞 *Contact:* ${ownerContact}\n\n⭐ Star & fork freely!`,
-                `❄️ *Open Source Bot*\n\n💻 *Repo:* ${repoLink}\n👑 *Dev:* ${ownerName}\n📱 *WhatsApp:* ${ownerContact}\n\n🤖 Build your own version.`,
-                `🎁 *Alpha XMD Repository*\n\n🔗 ${repoLink}\n👤 *Maintainer:* ${ownerName}\n📞 ${ownerContact}\n\n📥 Clone, modify, deploy.`
-            ];
+            const text = `
+╭━━〔 🔒 *${botName} REPOSITORY* 〕━━╮
+┃
+┃ 🔐 *Source Code:* Private
+┃ 🛠️ *Development:* In Progress
+┃ 👑 *Maintainer:* Alpha
+┃
+┃ The repository is currently private
+┃ while development is ongoing.
+┃
+┃ 📩 *Want access or information?*
+┃ Contact the owner directly:
+┃
+┃ 👤 *Owner:* Alpha
+┃ 📞 *Contact:* +${ownerNumber}
+┃ 🔗 https://wa.me/${ownerNumber}
+┃
+╰━━━━━━━━━━━━━━━━━━━━╯
 
-            reply(texts[Math.floor(Math.random() * texts.length)]);
+> Thank you for your interest in Alpha XMD.
+`;
+
+            return reply(text.trim());
         }
     },
+
+    // ==================================================
+    // PAIR - ORIGINAL CODE, UNCHANGED
+    // ==================================================
 
     {
         command: "pair",
