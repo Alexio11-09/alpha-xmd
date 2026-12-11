@@ -3,622 +3,193 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ALPHA-XMD | Cloud Control Center</title>
-<meta name="description" content="Official Alpha-XMD WhatsApp automation platform and device control center.">
-<meta name="theme-color" content="#080b14">
+<title>ALPHA-XMD | Free WhatsApp Bot</title>
+<meta name="description" content="ALPHA-XMD: a free WhatsApp bot with AI chat, downloads, stickers and group tools. Link your number in under a minute.">
+<meta name="theme-color" content="#060a13">
 <link id="faviconLink" rel="icon" href="https://files.catbox.moe/tbw1kw.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@23.0.1/build/css/intlTelInput.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
 <style>
 :root{
- --bg:#070a13;
- --bg-elevated:rgba(12, 16, 28, 0.78);
- --panel:rgba(15, 20, 35, 0.74);
- --panel-hover:rgba(24, 31, 52, 0.84);
- --line:rgba(255, 255, 255, 0.10);
- --line-strong:rgba(255, 255, 255, 0.18);
- --text:#f3f5fa;
- --muted:#97a2ba;
- --accent:#6366f1;
- --accent-hover:#4f46e5;
- --accent-soft:rgba(99, 102, 241, 0.16);
- --good:#10b981;
- --good-soft:rgba(16, 185, 129, 0.16);
- --bad:#ef4444;
- --bad-soft:rgba(239, 68, 68, 0.16);
- --shadow:0 12px 36px rgba(0, 0, 0, 0.45);
+ --bg:#060a13; --panel:rgba(14,21,37,.82); --panel2:rgba(20,29,50,.9); --panel-hover:rgba(24,34,58,.95);
+ --line:rgba(148,163,184,.14); --line-strong:rgba(148,163,184,.28);
+ --text:#e8edf8; --muted:#8c98b2; --soft:#c3cbdd;
+ --accent:#25d366; --accent-hover:#1fbd5a; --accent-soft:rgba(37,211,102,.12); --blue:#3b82f6;
+ --good:#25d366; --good-soft:rgba(37,211,102,.14); --bad:#ef4444; --bad-soft:rgba(239,68,68,.14); --warn:#f5a524;
+ --shadow:0 18px 40px -18px rgba(0,0,0,.8);
+ --side:252px;
 }
 body.light{
- --bg:#eef3fa;
- --bg-elevated:rgba(255, 255, 255, 0.84);
- --panel:rgba(255, 255, 255, 0.80);
- --panel-hover:rgba(248, 250, 252, 0.92);
- --line:rgba(15, 23, 42, 0.09);
- --line-strong:rgba(15, 23, 42, 0.16);
- --text:#0f172a;
- --muted:#5a667d;
- --accent:#4f46e5;
- --accent-hover:#4338ca;
- --accent-soft:rgba(79, 70, 229, 0.10);
- --shadow:0 8px 28px rgba(15, 23, 42, 0.08);
+ --bg:#f3f6fb; --panel:rgba(255,255,255,.92); --panel2:#fff; --panel-hover:#f8fafc;
+ --line:rgba(15,23,42,.1); --line-strong:rgba(15,23,42,.2); --text:#0f172a; --muted:#5b6577; --soft:#334155;
+ --accent:#12a150; --accent-hover:#0e8a43; --accent-soft:rgba(18,161,80,.1); --shadow:0 10px 30px -18px rgba(15,23,42,.25);
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;overflow-x:hidden}
-body{
- background:var(--bg);
- color:var(--text);
- font:14px/1.5 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
- min-height:100vh;
- -webkit-font-smoothing:antialiased;
-}
+body{background:var(--bg);color:var(--text);font:14px/1.55 'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+#bg3d{position:fixed;inset:0;width:100%;height:100%;z-index:0;opacity:.6;pointer-events:none}
+body.light #bg3d,body.light .vignette{display:none}
+.vignette{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 75% 15%,transparent 0,rgba(6,10,19,.55) 60%,var(--bg) 100%)}
+.app{position:relative;z-index:1;display:grid;grid-template-columns:var(--side) minmax(0,1fr);min-height:100vh}
+body.scene-only #bg3d{opacity:1}
+body.scene-only .vignette{opacity:.4}
+body.scene-only .sidebar,body.scene-only .page,body.scene-only .support-footer,body.scene-only .topbar-info,body.scene-only .promo-strip{opacity:0!important;pointer-events:none!important;transition:opacity .3s}
 
-/* LIVE 3D WINTER FOREST & SANTA VAN CANVAS */
-#bg3d{
- position:fixed;
- inset:0;
- width:100vw;
- height:100vh;
- z-index:0;
- pointer-events:auto;
-}
-
-/* CLEAN VIEW MODE (HIDES UI TO WATCH THE ANIMATION) */
-body.scene-only .sidebar,
-body.scene-only .page,
-body.scene-only .support-footer,
-body.scene-only .topbar-info{
- opacity:0 !important;
- pointer-events:none !important;
- transition:opacity .3s ease;
-}
-body.scene-only .topbar{
- border-color:transparent;
-}
-
-button,input,select{font:inherit}
-button,a{-webkit-tap-highlight-color:transparent}
-button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-
-.app{
- position:relative;
- z-index:2;
- display:grid;
- grid-template-columns:256px minmax(0,1fr);
- min-height:100vh;
- pointer-events:none;
-}
-.sidebar, .main, .floating-whatsapp, .toast{
- pointer-events:auto;
-}
-
-/* SIDEBAR */
-.sidebar{
- border-right:1px solid var(--line);
- background:var(--bg-elevated);
- backdrop-filter:blur(16px);
- -webkit-backdrop-filter:blur(16px);
- padding:20px 14px;
- position:sticky;
- top:0;
- height:100vh;
- display:flex;
- flex-direction:column;
- z-index:30;
- transition:left .25s ease, opacity .3s ease;
-}
-.brand{
- display:flex;
- align-items:center;
- justify-content:space-between;
- padding:4px 8px 20px;
- border-bottom:1px solid var(--line);
- margin-bottom:14px;
-}
-.brand-left{
- display:flex;
- align-items:center;
- gap:11px;
- font:800 17px 'Plus Jakarta Sans', sans-serif;
- letter-spacing:-0.02em;
-}
-.brand img, .top-brand img{
- width:36px !important;
- height:36px !important;
- border-radius:9px;
- object-fit:cover;
- flex-shrink:0;
- border:1px solid var(--line-strong);
-}
-.brand em, .top-brand em{font-style:normal;color:var(--accent)}
-.version-pill{
- font:600 10px 'JetBrains Mono', monospace;
- padding:3px 7px;
- border-radius:6px;
- background:var(--accent-soft);
- color:var(--accent);
- border:1px solid rgba(99,102,241,0.25);
-}
-
-.nav-label{
- color:var(--muted);
- font-size:11px;
- font-weight:600;
- letter-spacing:0.06em;
- text-transform:uppercase;
- padding:12px 10px 6px;
-}
-.nav{display:grid;gap:3px}
-.nav button{
- border:0;
- background:transparent;
- color:var(--muted);
- padding:10px 12px;
- border-radius:9px;
- text-align:left;
- display:flex;
- gap:11px;
- align-items:center;
- cursor:pointer;
- font-weight:500;
- font-size:13.5px;
- transition:all .15s ease;
-}
-.nav button:hover{
- background:var(--panel-hover);
- color:var(--text);
-}
-.nav button.active{
- background:var(--accent-soft);
- color:var(--accent);
- font-weight:600;
-}
-.nav .ico{width:17px;text-align:center;font-size:13px}
-
-.side-bottom{
- margin-top:auto;
- border-top:1px solid var(--line);
- padding:14px 8px 0;
- color:var(--muted);
- font-size:12px;
- line-height:1.6;
-}
-.side-status{
- display:flex;
- align-items:center;
- gap:8px;
- font-weight:500;
- color:var(--text);
- margin-bottom:4px;
-}
-
-/* MAIN AREA */
-.main{
- min-width:0;
- padding:24px clamp(16px, 3vw, 40px) 60px;
- max-width:1380px;
- width:100%;
- margin:0 auto;
-}
-.topbar{
- display:flex;
- align-items:center;
- justify-content:space-between;
- gap:16px;
- margin-bottom:26px;
- padding-bottom:18px;
- border-bottom:1px solid var(--line);
-}
-.top-brand{display:none;align-items:center;gap:10px;margin-bottom:8px}
-.top-brand span{font:800 16px 'Plus Jakarta Sans', sans-serif}
-.topbar h1{
- font:700 clamp(22px, 2.5vw, 28px) 'Plus Jakarta Sans', sans-serif;
- letter-spacing:-0.02em;
- margin:0 0 4px;
-}
-.sub{color:var(--muted);margin:0;font-size:13.5px}
-.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-
-.pill{
- display:inline-flex;
- align-items:center;
- gap:8px;
- padding:7px 13px;
- border:1px solid var(--line);
- border-radius:99px;
- background:var(--panel);
- backdrop-filter:blur(12px);
- color:var(--text);
- font-size:12px;
- font-weight:600;
-}
-.pulse{width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 0 3px var(--good-soft)}
+/* sidebar */
+.sidebar{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:20px 14px;border-right:1px solid var(--line);background:rgba(8,13,24,.94);backdrop-filter:blur(16px);z-index:30;transition:left .25s ease,opacity .3s}
+body.light .sidebar{background:rgba(255,255,255,.96)}
+.brand{display:flex;align-items:center;justify-content:space-between;padding:4px 8px 22px}
+.brand-left{display:flex;align-items:center;gap:10px;font:700 17px 'Inter';letter-spacing:-.01em}
+.brand-left img{width:34px;height:34px;border-radius:10px;object-fit:cover}
+.brand em,.top-brand em{font-style:normal;color:var(--accent)}
+.version-pill{font:600 11px 'JetBrains Mono',monospace;padding:3px 8px;border-radius:7px;color:var(--muted);border:1px solid var(--line)}
+.nav-label{font:600 11px 'Inter';letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:14px 10px 6px}
+.nav{display:grid;gap:2px}
+.nav button{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:0;border-radius:10px;background:none;color:var(--muted);font:500 14px 'Inter';cursor:pointer;text-align:left;transition:.15s}
+.nav button:hover{background:rgba(148,163,184,.08);color:var(--text)}
+.nav button.active{background:var(--accent-soft);color:var(--accent)}
+.ico{width:20px;display:grid;place-items:center;font-size:15px}
+.nav-ext{display:flex;align-items:center;gap:10px;margin:12px 4px 0;padding:12px;border-radius:12px;text-decoration:none;background:linear-gradient(135deg,rgba(37,211,102,.18),rgba(59,130,246,.14));border:1px solid rgba(37,211,102,.4);font-weight:600;font-size:13.5px;transition:.15s}
+.nav-ext:hover{transform:translateY(-1px);border-color:var(--accent)}
+.nav-ext small{display:block;font-weight:400;color:var(--muted);font-size:11.5px}
+.nav-ext .tag{margin-left:auto}
+.side-bottom{margin-top:auto;padding:14px 10px 0;border-top:1px solid var(--line);color:var(--muted);font-size:12px;display:grid;gap:8px}
+.side-status{display:flex;align-items:center;gap:8px}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 0 3px var(--good-soft);display:inline-block}
 .pulse.off{background:var(--bad);box-shadow:0 0 0 3px var(--bad-soft)}
 
-.icon-btn{
- border:1px solid var(--line);
- background:var(--panel);
- backdrop-filter:blur(12px);
- color:var(--text);
- height:36px;
- min-width:36px;
- padding:0 12px;
- border-radius:9px;
- cursor:pointer;
- display:inline-flex;
- align-items:center;
- justify-content:center;
- gap:6px;
- font-weight:500;
- font-size:13px;
- transition:all .15s ease;
-}
-.icon-btn:hover{border-color:var(--line-strong);background:var(--panel-hover)}
-.icon-btn.active-btn{
- border-color:var(--accent);
- background:var(--accent-soft);
- color:var(--accent);
-}
+/* main + topbar */
+.main{min-width:0;width:100%;max-width:1280px;margin:0 auto;padding:22px clamp(16px,3vw,40px) 60px}
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.topbar-info h1{margin:0;font:700 26px 'Inter';letter-spacing:-.025em}
+.top-brand{display:none;align-items:center;gap:8px;font:700 15px 'Inter';margin-bottom:6px}
+.top-brand img{width:26px;height:26px;border-radius:8px}
+.sub{margin:4px 0 0;color:var(--muted);font-size:14px}
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:12.5px;color:var(--soft)}
+.icon-btn{display:inline-flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--soft);font:500 13px 'Inter';cursor:pointer;transition:.15s}
+.icon-btn:hover,.icon-btn.active-btn{border-color:var(--accent);color:var(--accent)}
+.mobile-menu{display:none}
 
-.page{display:none;animation:fadeIn .2s ease}
-.page.active{display:block}
-@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-
-/* CARDS & STATS */
+/* components */
+.page{display:none;animation:fadeIn .25s ease}.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .grid{display:grid;gap:16px}
-.stats{grid-template-columns:repeat(4, minmax(0,1fr));margin-bottom:20px}
-.card{
- background:var(--panel);
- backdrop-filter:blur(14px);
- -webkit-backdrop-filter:blur(14px);
- border:1px solid var(--line);
- border-radius:14px;
- padding:20px;
- box-shadow:var(--shadow);
- min-width:0;
-}
-.stat-head{
- display:flex;
- justify-content:space-between;
- align-items:center;
- color:var(--muted);
- font-size:12px;
- font-weight:600;
-}
-.stat-head i{
- width:28px;
- height:28px;
- border-radius:7px;
- background:var(--accent-soft);
- color:var(--accent);
- display:inline-flex;
- align-items:center;
- justify-content:center;
- font-size:12px;
-}
-.stat-value{
- font:700 26px 'Plus Jakarta Sans', sans-serif;
- letter-spacing:-0.02em;
- margin:12px 0 4px;
-}
-.stat-foot{font-size:12px;color:var(--muted)}
-
-.two{grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr)}
-.card-title{
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:10px;
- margin-bottom:16px;
- padding-bottom:12px;
- border-bottom:1px solid var(--line);
-}
-.card-title h2,.section-head h2{
- font:700 16px 'Plus Jakarta Sans', sans-serif;
- margin:0;
- letter-spacing:-0.01em;
-}
-.card-title span{color:var(--muted);font-size:12px}
-
-/* BUTTONS & INPUTS */
-.btn{
- border:0;
- border-radius:9px;
- padding:11px 16px;
- background:var(--accent);
- color:#fff;
- font-weight:600;
- font-size:13.5px;
- cursor:pointer;
- transition:background .15s ease, transform .1s ease;
- display:inline-flex;
- align-items:center;
- justify-content:center;
- gap:8px;
-}
-.btn:hover{background:var(--accent-hover)}
-.btn:active{transform:scale(0.99)}
-.btn:disabled{opacity:.55;cursor:not-allowed}
-.btn.secondary{background:transparent;border:1px solid var(--line-strong);color:var(--text)}
-.btn.secondary:hover{background:var(--panel-hover)}
-.btn.danger{background:var(--bad-soft);border:1px solid rgba(239,68,68,0.35);color:#f87171}
-.btn.danger:hover{background:rgba(239,68,68,0.22)}
-
-.field{margin:14px 0}
-.field label{
- display:block;
- color:var(--muted);
- font-size:12px;
- font-weight:600;
- margin-bottom:6px;
-}
-.field input,.field select,.search-input{
- width:100%;
- padding:11px 13px;
- background:rgba(7, 10, 19, 0.72);
- border:1px solid var(--line-strong);
- border-radius:9px;
- color:var(--text);
- font-size:14px;
- transition:border-color .15s ease;
-}
-body.light .field input,body.light .field select,body.light .search-input{background:rgba(255,255,255,0.92)}
-.field input:focus,.field select:focus,.search-input:focus{
- border-color:var(--accent);
- outline:none;
-}
-.iti{width:100%}
-.iti__country-list{background:#0f1423;color:#f3f5fa;border-color:var(--line-strong);max-width:calc(100vw - 32px);z-index:999}
-.iti__selected-dial-code{color:var(--text)}
-
-.feedback{display:none;padding:11px 14px;border-radius:9px;margin-top:12px;background:var(--panel-hover);line-height:1.5;font-size:13px}
+.grid.stats{grid-template-columns:repeat(4,1fr);margin-bottom:16px}
+.grid.two{grid-template-columns:1fr 1fr}
+.feature-grid{grid-template-columns:repeat(3,1fr)}
+#pluginList{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 1px 0 rgba(255,255,255,.04) inset,var(--shadow)}
+.card-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
+.card-title h2{margin:0;font:650 16px 'Inter';letter-spacing:-.01em}
+.card-title span{color:var(--muted);font-size:12.5px}
+.stat-head{display:flex;justify-content:space-between;color:var(--muted);font:600 11px 'Inter';letter-spacing:.07em}
+.stat-head i{color:var(--accent)}
+.stat-value{font:700 30px 'Inter';letter-spacing:-.03em;margin:10px 0 4px}
+.stat-foot{color:var(--muted);font-size:12px}
+.field{margin-bottom:14px}
+.field label{display:block;color:var(--muted);font:600 11px 'Inter';letter-spacing:.07em;margin-bottom:7px}
+input[type=text],input[type=tel],input:not([type]),input[type=search],.search-input{width:100%;padding:12px 14px;border-radius:11px;border:1px solid var(--line-strong);background:rgba(6,10,19,.6);color:var(--text);font:400 14px 'Inter';outline:none}
+body.light input[type=text],body.light input[type=tel],body.light input:not([type]),body.light .search-input{background:#fff}
+input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:11px;padding:12px 18px;background:var(--accent);color:#04140a;font:600 14px 'Inter';cursor:pointer;text-decoration:none;transition:filter .15s,transform .1s}
+body.light .btn{color:#fff}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:scale(.98)}
+.btn.secondary{background:rgba(148,163,184,.1);color:var(--text);border:1px solid var(--line-strong)}
+.btn.danger{background:var(--bad-soft);color:#f87171;border:1px solid rgba(239,68,68,.35)}
+.btn.boost{background:linear-gradient(120deg,#25d366,#3b82f6);color:#04140a}
+body.light .btn.boost{color:#fff}
+.btn.sm{padding:9px 14px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.mini{color:var(--muted);font-size:12.5px;line-height:1.6}
+.feedback{display:none;padding:11px 14px;border-radius:10px;margin-top:12px;background:var(--panel-hover);font-size:13px;line-height:1.5}
 .feedback.show{display:block}
-.feedback.error{background:var(--bad-soft);color:#f87171;border:1px solid rgba(239,68,68,0.3)}
-.feedback.success{background:var(--good-soft);color:#34d399;border:1px solid rgba(16,185,129,0.3)}
-
-.pair-code{
- display:none;
- margin-top:16px;
- padding:18px;
- border:1px dashed var(--accent);
- border-radius:11px;
- text-align:center;
- background:var(--accent-soft);
-}
-.pair-code strong{
- display:block;
- font:700 26px 'JetBrains Mono', monospace;
- letter-spacing:5px;
- margin:10px 0 12px;
- color:var(--text);
-}
-.qr-image{display:block;max-width:190px;width:100%;margin:14px auto 4px;border-radius:10px;background:#fff;padding:8px}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.row .btn{flex:1}
-.mini{font-size:12px;color:var(--muted);line-height:1.6}
-
-/* STATUS & TELEMETRY */
-.status-line{
- display:flex;
- justify-content:space-between;
- align-items:center;
- padding:11px 0;
- border-bottom:1px solid var(--line);
- gap:10px;
- font-size:13.5px;
-}
-.status-line:last-child{border:0}
-.status-line span:first-child{color:var(--muted)}
-.tag{
- font-size:11.5px;
- padding:3px 10px;
- border-radius:99px;
- background:var(--good-soft);
- color:var(--good);
- font-weight:600;
-}
-.tag.off{background:var(--bad-soft);color:var(--bad)}
-
+.feedback.error{background:var(--bad-soft);color:#f87171;border:1px solid rgba(239,68,68,.3)}
+.feedback.success{background:var(--good-soft);color:var(--accent);border:1px solid rgba(37,211,102,.3)}
+.pair-code{display:none;margin-top:16px;padding:20px;border:1px dashed var(--accent);border-radius:14px;text-align:center;background:var(--accent-soft)}
+.pair-code strong{display:block;font:700 30px 'JetBrains Mono',monospace;letter-spacing:6px;margin:12px 0 14px}
+.qr-image{display:block;max-width:190px;width:100%;margin:14px auto 4px;border-radius:12px;background:#fff;padding:8px}
+.status-line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.status-line:last-of-type{border:0}.status-line>span{color:var(--muted)}
+.tag{display:inline-block;padding:3px 10px;border-radius:20px;font:600 11.5px 'Inter';background:var(--good-soft);color:var(--accent);border:1px solid rgba(37,211,102,.3)}
+.tag.off{background:var(--bad-soft);color:var(--bad);border-color:rgba(239,68,68,.3)}
 .bar{height:7px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 14px}
-.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .35s ease}
-
-/* SETTINGS SWITCHES */
-.setting{
- display:flex;
- align-items:center;
- justify-content:space-between;
- gap:16px;
- padding:14px 0;
- border-bottom:1px solid var(--line);
-}
-.setting:last-child{border:0}
-.setting b{display:block;font-size:13.5px;font-weight:600}
-.setting small{display:block;color:var(--muted);margin-top:2px;font-size:12px}
-.switch{position:relative;width:42px;height:24px;flex-shrink:0}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--blue));border-radius:99px;transition:width .35s}
+.setting{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.setting b{font-weight:600;font-size:14px}.setting small{display:block;color:var(--muted);margin-top:3px;font-size:12.5px}
+.switch{position:relative;width:44px;height:25px;flex-shrink:0}
 .switch input{opacity:0;width:0;height:0}
 .slider{position:absolute;inset:0;background:var(--line-strong);border-radius:99px;cursor:pointer;transition:.2s}
-.slider:before{content:'';position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.slider:before{content:'';position:absolute;width:19px;height:19px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
 .switch input:checked+.slider{background:var(--accent)}
-.switch input:checked+.slider:before{transform:translateX(18px)}
-
-/* LISTS, FEATURES & DOCS */
-.section-head{display:flex;justify-content:space-between;align-items:end;margin:0 0 18px}
-.section-head p{color:var(--muted);margin:4px 0 0;font-size:13.5px}
-.activity{display:grid;gap:8px}
-.activity-item,.notification{
- display:flex;
- align-items:flex-start;
- gap:12px;
- padding:12px 14px;
- background:rgba(7, 10, 19, 0.55);
- border:1px solid var(--line);
- border-radius:10px;
- font-size:13px;
-}
+.switch input:checked+.slider:before{transform:translateX(19px)}
+.search-wrap{margin-bottom:16px}
+.plugin-card{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:13px;background:rgba(148,163,184,.04)}
+.plugin-card b{font-weight:600}.plugin-card small{display:block;color:var(--muted);margin-top:3px;font-size:12px}
+.activity,.notification-list{display:grid;gap:10px}
+.activity-item,.notification{display:flex;gap:12px;align-items:flex-start;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:rgba(148,163,184,.04);font-size:13.5px}
 .activity-item small{display:block;color:var(--muted);margin-top:3px;font-size:11.5px}
-.feature-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-.feature-icon{
- width:38px;
- height:38px;
- border-radius:9px;
- background:var(--accent-soft);
- color:var(--accent);
- display:inline-flex;
- align-items:center;
- justify-content:center;
- font-size:16px;
-}
-.feature h3{font:700 15px 'Plus Jakarta Sans', sans-serif;margin:12px 0 6px}
-.feature p{color:var(--muted);font-size:13px;line-height:1.6;margin:0}
-.codeblock{
- background:rgba(7, 10, 19, 0.72);
- border:1px solid var(--line);
- padding:15px;
- border-radius:10px;
- color:var(--text);
- overflow:auto;
- font:12.5px/1.7 'JetBrains Mono', monospace;
-}
+.section-head h2{margin:0 0 4px;font:700 22px 'Inter';letter-spacing:-.02em}.section-head p{margin:0 0 18px;color:var(--muted)}
+.feature-icon{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-size:18px;margin-bottom:14px}
+.feature h3{margin:0 0 6px;font:650 16px 'Inter'}.feature p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.6}
+.codeblock{white-space:pre-wrap;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;padding:16px;font:12.5px/1.8 'JetBrains Mono',monospace;color:var(--soft);overflow-x:auto}
+body.light .codeblock{background:#f1f5f9}
 
-/* FOOTER */
-.support-footer{
- border-top:1px solid var(--line);
- padding-top:24px;
- margin-top:42px;
- color:var(--muted);
-}
-.support-heading{
- display:flex;
- align-items:center;
- gap:8px;
- margin-bottom:14px;
- color:var(--text);
- font:700 13px 'Plus Jakarta Sans', sans-serif;
- letter-spacing:0.04em;
- text-transform:uppercase;
-}
-.support-heading i{color:var(--accent)}
-.social-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.social-link{
- display:flex;
- align-items:center;
- gap:11px;
- min-width:0;
- padding:11px 14px;
- border:1px solid var(--line);
- border-radius:10px;
- background:var(--panel);
- backdrop-filter:blur(12px);
- color:var(--text);
- text-decoration:none;
- font-weight:500;
- font-size:13px;
- transition:all .15s ease;
-}
-.social-link:hover{border-color:var(--accent);background:var(--panel-hover)}
-.social-link i{width:20px;text-align:center;font-size:16px;color:var(--accent)}
-.social-link span{overflow-wrap:anywhere}
-.copyright-footer{
- border-top:1px solid var(--line);
- padding-top:16px;
- margin-top:18px;
- color:var(--muted);
- font-size:12px;
- display:flex;
- justify-content:space-between;
- gap:10px;
- flex-wrap:wrap;
-}
+/* hero + promo */
+.hero-panel{position:relative;overflow:hidden;padding:30px 28px;margin-bottom:16px;border-radius:22px;border:1px solid rgba(37,211,102,.28);background:linear-gradient(135deg,rgba(37,211,102,.13),rgba(59,130,246,.08) 55%,rgba(14,21,37,.9))}
+body.light .hero-panel{background:linear-gradient(135deg,rgba(18,161,80,.1),rgba(59,130,246,.06) 55%,#fff)}
+.hero-panel h2{margin:8px 0 10px;font:700 clamp(26px,4vw,38px)/1.12 'Inter';letter-spacing:-.03em;max-width:620px}
+.hero-panel p{margin:0;max-width:560px;color:var(--soft);font-size:15px;line-height:1.65}
+.hero-panel .row{margin-top:20px}
+.eyebrow{display:inline-block;font:600 12px 'Inter';letter-spacing:.07em;text-transform:uppercase;color:var(--accent)}
+.hero-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.hero-chips span{font:500 12px 'Inter';padding:6px 11px;border-radius:20px;border:1px solid var(--line-strong);background:rgba(6,10,19,.4);color:var(--soft)}
+body.light .hero-chips span{background:#fff}
+.promo-strip{display:flex;align-items:center;gap:16px;margin-top:16px;padding:20px;border-radius:16px;border:1px solid rgba(59,130,246,.4);background:linear-gradient(135deg,rgba(59,130,246,.14),rgba(37,211,102,.1))}
+.promo-strip .pi{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;flex:none;font-size:20px;background:linear-gradient(135deg,#25d366,#128c7e);color:#04140a}
+.promo-strip h3{margin:0 0 3px;font:650 16px 'Inter'}.promo-strip p{margin:0;color:var(--muted);font-size:13.5px}
+.promo-strip .btn{margin-left:auto;white-space:nowrap}
 
-.toast{
- position:fixed;
- right:20px;
- bottom:82px;
- background:var(--bg-elevated);
- backdrop-filter:blur(12px);
- border:1px solid var(--line-strong);
- color:var(--text);
- border-radius:10px;
- padding:12px 16px;
- box-shadow:var(--shadow);
- z-index:9999;
- display:none;
- max-width:90vw;
- font-weight:500;
- font-size:13px;
-}
+/* footer + floating */
+.support-footer{margin-top:34px;padding-top:22px;border-top:1px solid var(--line)}
+.support-heading{font:600 14px 'Inter';margin-bottom:14px;display:flex;gap:8px;align-items:center}
+.social-links{display:flex;flex-wrap:wrap;gap:8px}
+.social-link{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);text-decoration:none;font-size:13px;color:var(--soft);transition:.15s}
+.social-link:hover{border-color:var(--accent);color:var(--accent)}
+.copyright-footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:20px;color:var(--muted);font-size:12.5px}
+.floating-whatsapp{position:fixed;right:20px;bottom:20px;z-index:40;display:inline-flex;align-items:center;gap:9px;padding:12px 18px;border-radius:30px;background:#25d366;color:#04140a;text-decoration:none;font:600 14px 'Inter';box-shadow:0 14px 30px -10px rgba(37,211,102,.7);transition:.15s}
+.floating-whatsapp:hover{transform:translateY(-2px)}.floating-whatsapp svg{width:20px;height:20px;flex-shrink:0}
+.toast{display:none;position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:90;max-width:88vw;padding:12px 18px;border-radius:12px;background:#0f1829;color:#e8edf8;border:1px solid var(--line-strong);font-size:14px;text-align:center;box-shadow:0 20px 40px -10px rgba(0,0,0,.7)}
 .toast.show{display:block}
-.mobile-menu{display:none}
-.plugin-card{
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:12px;
- padding:14px 16px;
- border:1px solid var(--line);
- border-radius:10px;
- background:rgba(7, 10, 19, 0.55);
-}
-.plugin-card small{display:block;color:var(--muted);margin-top:3px;font-size:12px}
-.search-wrap{margin-bottom:14px}
-.search-input{max-width:420px}
-.notification-list{display:grid;gap:8px}
+.iti{width:100%}
+.iti__country-list{background:#0f1829;color:#e8edf8;border-color:var(--line-strong);max-width:calc(100vw - 32px);z-index:999}
+body.light .iti__country-list{background:#fff;color:#0f172a}
+.iti__selected-dial-code{color:var(--text)}
 
-/* FLOATING WHATSAPP SUPPORT BUTTON */
-.floating-whatsapp{
- position:fixed;
- right:20px;
- bottom:20px;
- z-index:9998;
- display:flex;
- align-items:center;
- gap:9px;
- padding:11px 18px;
- border-radius:99px;
- background:#25D366;
- color:#fff;
- text-decoration:none;
- font-weight:600;
- font-size:13.5px;
- box-shadow:0 8px 24px rgba(37,211,102,0.32);
- transition:transform .2s ease, background .2s ease;
+@media(max-width:1100px){.grid.stats{grid-template-columns:repeat(2,1fr)}.feature-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:820px){
+ .app{grid-template-columns:1fr}
+ .sidebar{position:fixed;left:-280px;width:264px;box-shadow:var(--shadow)}.sidebar.open{left:0}
+ .mobile-menu{display:inline-flex}.top-brand{display:flex}
+ .main{padding:16px 14px 90px}
+ .grid.two,.feature-grid{grid-template-columns:1fr}
+ .topbar-info h1{font-size:22px}
+ .promo-strip{flex-direction:column;align-items:flex-start}.promo-strip .btn{margin-left:0;width:100%}
+ .floating-whatsapp{right:14px;bottom:14px;width:48px;height:48px;padding:0;justify-content:center}.floating-whatsapp span{display:none}
+ .icon-btn span{display:none}
 }
-.floating-whatsapp svg{width:20px;height:20px;flex-shrink:0}
-.floating-whatsapp:hover{transform:translateY(-2px);background:#1ebe5d}
+@media(max-width:420px){.grid.stats{grid-template-columns:1fr 1fr;gap:10px}.stat-value{font-size:24px}.hero-panel{padding:22px 18px}}
 
-@media(max-width:1050px){
- .stats{grid-template-columns:repeat(2,1fr)}
- .feature-grid{grid-template-columns:repeat(2,1fr)}
-}
-@media(max-width:760px){
- .app{display:block}
- .sidebar{position:fixed;left:-270px;width:256px;box-shadow:var(--shadow)}
- .sidebar.open{left:0}
- .mobile-menu{display:inline-flex}
- .top-brand{display:flex}
- .main{padding:16px 14px 85px}
- .topbar{flex-direction:column;align-items:flex-start}
- .top-actions{width:100%;justify-content:space-between}
- .two{grid-template-columns:1fr}
- .feature-grid{grid-template-columns:1fr}
- .stats{grid-template-columns:1fr 1fr;gap:10px}
- .card{padding:16px}
- .stat-value{font-size:22px}
- .social-links{grid-template-columns:1fr 1fr}
- .floating-whatsapp{right:14px;bottom:14px;width:48px;height:48px;padding:0;justify-content:center}
- .floating-whatsapp span{display:none}
-}
-@media(max-width:420px){
- .social-links{grid-template-columns:1fr}
-}
 </style>
 </head>
-
 <body>
-<!-- LIVE 3D WINTER FOREST & SANTA VAN SCENE -->
 <canvas id="bg3d"></canvas>
+<div class="vignette"></div>
 
 <div class="app">
 <aside class="sidebar" id="sidebar">
@@ -647,6 +218,11 @@ body.light .field input,body.light .field select,body.light .search-input{backgr
   <button data-page="docs"><span class="ico"><i class="fa-solid fa-book-open"></i></span>Documentation</button>
  </div>
 
+ <a class="nav-ext" href="https://whatsapp-status-views-booost.wasmer.app/" target="_blank" rel="noopener noreferrer">
+  <span class="ico" style="color:var(--accent)"><i class="fa-solid fa-eye"></i></span>
+  <span>Status Views Boost<small>Get more status views</small></span><b class="tag">FREE</b>
+ </a>
+
  <div class="side-bottom">
   <div class="side-status"><i class="pulse" id="sideDot"></i><span id="sideApi">Connecting to API…</span></div>
   <div>© <span id="year"></span> Alpha Tech Systems</div>
@@ -665,9 +241,9 @@ body.light .field input,body.light .field select,body.light .search-input{backgr
  </div>
  <div class="top-actions">
   <button class="icon-btn mobile-menu" onclick="toggleSidebar()" aria-label="Open menu"><i class="fa-solid fa-bars"></i></button>
+  <a class="btn boost sm" href="https://whatsapp-status-views-booost.wasmer.app/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-eye"></i> Boost status views</a>
   <div class="pill"><i class="pulse" id="apiDot"></i><span id="apiLabel">Checking API</span></div>
-  <button class="icon-btn" id="audioBtn" onclick="toggleAudio()" title="Toggle Christmas chime & jingle audio"><i id="audioIcon" class="fa-solid fa-volume-xmark"></i> <span>Sound</span></button>
-  <button class="icon-btn" id="viewBtn" onclick="toggleSceneView()" title="Toggle background scene view"><i class="fa-solid fa-eye"></i> <span>Scene</span></button>
+  <button class="icon-btn" id="viewBtn" onclick="toggleSceneView()" title="Toggle globe view"><i class="fa-solid fa-eye"></i> <span>Globe</span></button>
   <button class="icon-btn" onclick="toggleTheme()" title="Switch theme" aria-label="Switch theme"><i id="themeIcon" class="fa-solid fa-sun"></i></button>
   <button class="icon-btn" onclick="refreshAll()" title="Refresh telemetry"><i class="fa-solid fa-rotate"></i></button>
  </div>
@@ -675,6 +251,17 @@ body.light .field input,body.light .field select,body.light .search-input{backgr
 
 <!-- OVERVIEW -->
 <section class="page active" id="page-overview">
+ <div class="hero-panel">
+  <span class="eyebrow">Free WhatsApp bot</span>
+  <h2>Automate WhatsApp in under a minute</h2>
+  <p>Link your number, switch on the features you want, and let ALPHA-XMD handle AI chat, media downloads, stickers and group protection. Free, with no coding needed.</p>
+  <div class="row">
+   <button class="btn" onclick="nav('pairing')">Link my WhatsApp <i class="fa-solid fa-arrow-right"></i></button>
+   <a class="btn boost" href="https://whatsapp-status-views-booost.wasmer.app/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-eye"></i> Boost my status views</a>
+  </div>
+  <div class="hero-chips"><span>AI assistant</span><span>View-once saver</span><span>Social downloads</span><span>Stickers</span><span>Group moderation</span><span>Anti-delete</span></div>
+ </div>
+
  <div class="grid stats">
   <div class="card">
    <div class="stat-head">ACTIVE SESSIONS <i class="fa-solid fa-mobile-screen"></i></div>
@@ -722,6 +309,12 @@ body.light .field input,body.light .field select,body.light .search-input{backgr
    <div class="status-line"><span>Node Runtime</span><b id="nodeVersion">—</b></div>
    <div class="status-line"><span>Last Sync</span><b id="lastChecked">—</b></div>
   </div>
+ </div>
+
+ <div class="promo-strip">
+  <div class="pi"><i class="fa-solid fa-eye"></i></div>
+  <div><h3>Want more people viewing your status?</h3><p>Join free contact-swap sessions on Contact Boost. Everyone saves each other's numbers, so everyone gets more status views.</p></div>
+  <a class="btn boost" href="https://whatsapp-status-views-booost.wasmer.app/" target="_blank" rel="noopener noreferrer">Open Contact Boost <i class="fa-solid fa-arrow-right"></i></a>
  </div>
 </section>
 
@@ -972,110 +565,7 @@ function rotateBrandLogo() {
   if ($('faviconLink')) $('faviconLink').href = chosenUrl;
 }
 
-/* ============================================================
-   CHRISTMAS MUSIC-BOX & GIFT BURST SOUND ENGINE (Web Audio API)
-   ============================================================ */
-class ChristmasSoundEngine {
-  constructor() {
-    this.ctx = null;
-    this.enabled = false;
-    this.melodyTimer = null;
-    this.noteIdx = 0;
-    // Jingle Bells + We Wish You a Merry Christmas music box notes (Hz)
-    this.melody = [
-      659.25, 659.25, 659.25, 0, 659.25, 659.25, 659.25, 0,
-      659.25, 783.99, 523.25, 587.33, 659.25, 0, 0, 0,
-      698.46, 698.46, 698.46, 698.46, 698.46, 659.25, 659.25, 659.25,
-      659.25, 587.33, 587.33, 659.25, 587.33, 0, 783.99, 0
-    ];
-  }
 
-  init() {
-    if (!this.ctx) {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      this.ctx = new AudioCtx();
-    }
-    if (this.ctx.state === 'suspended') {
-      this.ctx.resume();
-    }
-  }
-
-  toggle() {
-    this.init();
-    this.enabled = !this.enabled;
-    $('audioIcon').className = this.enabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark';
-    $('audioBtn').classList.toggle('active-btn', this.enabled);
-    if (this.enabled) {
-      this.startMelody();
-      toast('Christmas jingle & gift chime enabled');
-    } else {
-      this.stopMelody();
-      toast('Audio muted');
-    }
-  }
-
-  playBellNote(freq, duration = 0.45, volume = 0.045) {
-    if (!this.enabled || !this.ctx || !freq) return;
-    const now = this.ctx.currentTime;
-    const osc = this.ctx.createOscillator();
-    const overtone = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(freq, now);
-
-    overtone.type = 'triangle';
-    overtone.frequency.setValueAtTime(freq * 2, now);
-
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-    osc.connect(gain);
-    overtone.connect(gain);
-    gain.connect(this.ctx.destination);
-
-    osc.start(now);
-    overtone.start(now);
-    osc.stop(now + duration);
-    overtone.stop(now + duration);
-  }
-
-  playGiftBurstChime() {
-    if (!this.enabled || !this.ctx) return;
-    // Magical ascending sparkle arpeggio + sleigh bell shimmer
-    const chord = [523.25, 659.25, 783.99, 1046.50, 1318.51];
-    chord.forEach((f, idx) => {
-      setTimeout(() => this.playBellNote(f, 0.55, 0.055), idx * 55);
-    });
-  }
-
-  startMelody() {
-    this.stopMelody();
-    this.melodyTimer = setInterval(() => {
-      if (!this.enabled) return;
-      const freq = this.melody[this.noteIdx % this.melody.length];
-      if (freq > 0) this.playBellNote(freq, 0.42, 0.035);
-      this.noteIdx++;
-    }, 340);
-  }
-
-  stopMelody() {
-    if (this.melodyTimer) {
-      clearInterval(this.melodyTimer);
-      this.melodyTimer = null;
-    }
-  }
-}
-const xmasAudio = new ChristmasSoundEngine();
-function toggleAudio() { xmasAudio.toggle(); }
-
-// Auto-unlock audio on first user interaction if desired
-window.addEventListener('pointerdown', () => {
-  if (xmasAudio.ctx && xmasAudio.ctx.state === 'suspended') {
-    xmasAudio.ctx.resume();
-  }
-}, { once: false });
 
 const tokenKey=p=>`alpha-xmd-control-${p}`;
 const tokenFor=p=>localStorage.getItem(tokenKey(p))||'';
@@ -1114,7 +604,7 @@ function toggleSceneView(){
  $('viewBtn').classList.toggle('active-btn', active);
  $('viewBtn').innerHTML = active
   ? '<i class="fa-solid fa-table-columns"></i> <span>Dashboard</span>'
-  : '<i class="fa-solid fa-eye"></i> <span>Scene</span>';
+  : '<i class="fa-solid fa-eye"></i> <span>Globe</span>';
 }
 
 /* THEME */
@@ -1416,403 +906,70 @@ async function togglePlugin(name,enabled){
 }
 
 /* ============================================================
-   3D SANTA VEHICLE IN SNOWY FOREST + GIFT DROP & BURST ENGINE
+   3D GLOBE: connected network with live data arcs
    ============================================================ */
 function init3DScene(){
  const canvas=$('bg3d');
  if(!canvas||!window.THREE)return;
-
- const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
- renderer.setSize(window.innerWidth,window.innerHeight);
- renderer.shadowMap.enabled=true;
- renderer.shadowMap.type=THREE.PCFSoftShadowMap;
- renderer.toneMapping=THREE.ACESFilmicToneMapping;
- renderer.toneMappingExposure=1.2;
-
- const scene=new THREE.Scene();
- scene.background=new THREE.Color(0x07112b);
- scene.fog=new THREE.FogExp2(0x091636,0.020);
-
- const camera=new THREE.PerspectiveCamera(46,window.innerWidth/window.innerHeight,0.1,160);
-
- // Starry Sky
- const starGeo=new THREE.BufferGeometry();
- const starPos=[];
- for(let i=0;i<900;i++){
-  starPos.push((Math.random()-0.5)*150, 7+Math.random()*50, -18-Math.random()*75);
- }
- starGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPos,3));
- scene.add(new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xffffff,size:0.25,transparent:true,opacity:0.88})));
-
- const hemi=new THREE.HemisphereLight(0xa5c8ff,0x24344d,1.0);
- scene.add(hemi);
-
- const moonLight=new THREE.DirectionalLight(0xdbeafe,1.3);
- moonLight.position.set(14,26,16);
- moonLight.castShadow=true;
- moonLight.shadow.mapSize.set(1024,1024);
- scene.add(moonLight);
-
- // Sculpted Snowy Forest Trail
- const groundGeo=new THREE.PlaneGeometry(140,160,72,72);
- groundGeo.rotateX(-Math.PI/2);
- const pos=groundGeo.attributes.position;
- for(let i=0;i<pos.count;i++){
-  const x=pos.getX(i),z=pos.getZ(i);
-  const trailCenter=Math.sin(z*0.06)*2.4;
-  const dist=Math.abs(x-trailCenter);
-  let y=dist<2.4 ? (-0.1+Math.cos(dist*1.3)*0.05) : (Math.min(4.2,(dist-2.4)*0.22)+Math.sin(x*0.25)*Math.cos(z*0.2)*0.4);
-  pos.setY(i,y);
- }
- groundGeo.computeVertexNormals();
- const snowGround=new THREE.Mesh(groundGeo,new THREE.MeshStandardMaterial({color:0xe8f2ff,roughness:0.8,metalness:0.05}));
- snowGround.receiveShadow=true;
- scene.add(snowGround);
-
- // Snow-Covered Christmas Pine Forest
- const pineMat=new THREE.MeshStandardMaterial({color:0x113d34,roughness:0.85});
- const snowBranchMat=new THREE.MeshStandardMaterial({color:0xf2f8ff,roughness:0.75});
- const trunkMat=new THREE.MeshStandardMaterial({color:0x2b1b12,roughness:0.9});
-
- function createSnowyPine(scale=1){
-  const g=new THREE.Group();
-  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.28,1.6,8),trunkMat);
-  trunk.position.y=0.8;
-  g.add(trunk);
-  [{r:2.1,h:2.4,y:2.1},{r:1.7,h:2.2,y:3.4},{r:1.3,h:2.0,y:4.6},{r:0.85,h:1.7,y:5.7}].forEach(l=>{
-   const b=new THREE.Mesh(new THREE.ConeGeometry(l.r,l.h,12),pineMat);
-   b.position.y=l.y;b.castShadow=true;g.add(b);
-   const s=new THREE.Mesh(new THREE.ConeGeometry(l.r*0.86,l.h*0.58,12),snowBranchMat);
-   s.position.y=l.y+l.h*0.24;g.add(s);
-  });
-  g.scale.set(scale,scale,scale);
-  return g;
- }
-
- for(let i=0;i<54;i++){
-  const side=(i%2===0)?-1:1;
-  const z=-62+(i*2.3);
-  const trailCenter=Math.sin(z*0.06)*2.4;
-  const x=trailCenter+side*(4.6+Math.random()*11);
-  const tree=createSnowyPine(0.85+Math.random()*0.9);
-  tree.position.set(x,0,z);
-  tree.rotation.y=Math.random()*Math.PI*2;
-  scene.add(tree);
- }
-
- // Santa's Retro Red & White Camper Van
- const van=new THREE.Group();
- const redPaint=new THREE.MeshStandardMaterial({color:0xc1121f,roughness:0.28,metalness:0.35});
- const creamPaint=new THREE.MeshStandardMaterial({color:0xf8fafc,roughness:0.32,metalness:0.2});
- const chromeMat=new THREE.MeshStandardMaterial({color:0xe2e8f0,roughness:0.15,metalness:0.92});
-
- const lowerBody=new THREE.Mesh(new THREE.BoxGeometry(2.15,0.92,4.4),redPaint);
- lowerBody.position.y=0.86;lowerBody.castShadow=true;van.add(lowerBody);
-
- const upperBody=new THREE.Mesh(new THREE.BoxGeometry(2.06,0.82,4.25),creamPaint);
- upperBody.position.y=1.72;upperBody.castShadow=true;van.add(upperBody);
-
- const roofCap=new THREE.Mesh(new THREE.CylinderGeometry(1.02,1.03,4.2,16),creamPaint);
- roofCap.rotation.x=Math.PI/2;roofCap.scale.set(1,0.32,1);roofCap.position.y=2.14;van.add(roofCap);
-
- const frontV=new THREE.Mesh(new THREE.ConeGeometry(0.95,0.85,3),creamPaint);
- frontV.rotation.x=Math.PI/2;frontV.rotation.z=Math.PI;frontV.position.set(0,1.05,2.21);van.add(frontV);
-
- const frontBumper=new THREE.Mesh(new THREE.BoxGeometry(2.26,0.18,0.22),chromeMat);
- frontBumper.position.set(0,0.45,2.24);van.add(frontBumper);
- const rearBumper=frontBumper.clone();rearBumper.position.z=-2.24;van.add(rearBumper);
-
- // Warm Interior Windows
- const warmWinMat=new THREE.MeshBasicMaterial({color:0xffe082});
- const windshield=new THREE.Mesh(new THREE.PlaneGeometry(1.75,0.58),warmWinMat);
- windshield.position.set(0,1.74,2.14);van.add(windshield);
- for(let s of [-1,1]){
-  for(let w=-1;w<=1;w++){
-   const sideWin=new THREE.Mesh(new THREE.PlaneGeometry(1.05,0.52),warmWinMat);
-   sideWin.rotation.y=s*Math.PI/2;sideWin.position.set(s*1.04,1.74,w*1.25);van.add(sideWin);
+ try{
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(0,0,7.6);
+  const globe=new THREE.Group();scene.add(globe);
+  const tc=document.createElement('canvas');tc.width=tc.height=64;
+  const g2=tc.getContext('2d'),gr=g2.createRadialGradient(32,32,0,32,32,32);
+  gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.4,'rgba(255,255,255,.85)');gr.addColorStop(1,'rgba(255,255,255,0)');
+  g2.fillStyle=gr;g2.fillRect(0,0,64,64);
+  const tex=new THREE.CanvasTexture(tc);
+  const R=2.5,N=1900,pos=[],hl=[],idx=new Set();
+  while(idx.size<46)idx.add(Math.floor(Math.random()*N));
+  for(let i=0;i<N;i++){
+   const y=1-(i/(N-1))*2,r=Math.sqrt(1-y*y),th=i*2.399963;
+   const p=new THREE.Vector3(Math.cos(th)*r*R,y*R,Math.sin(th)*r*R);
+   pos.push(p.x,p.y,p.z);if(idx.has(i))hl.push(p);
   }
- }
-
- // Headlights & Volumetric Cones
- const headMat=new THREE.MeshBasicMaterial({color:0xffffff});
- const beamMat=new THREE.MeshBasicMaterial({color:0xfff3b0,transparent:true,opacity:0.14,depthWrite:false});
- [-0.72,0.72].forEach(hx=>{
-  const hl=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,0.08,16),headMat);
-  hl.rotation.x=Math.PI/2;hl.position.set(hx,0.85,2.21);van.add(hl);
-  const cone=new THREE.Mesh(new THREE.ConeGeometry(1.35,6.5,20,1,true),beamMat);
-  cone.rotation.x=-Math.PI/2;cone.position.set(hx,0.65,5.4);van.add(cone);
- });
-
- const headSpot=new THREE.SpotLight(0xfff4cc,3.0,22,0.55,0.5,1);
- headSpot.position.set(0,1.1,2.2);headSpot.target.position.set(0,0,10);
- van.add(headSpot);van.add(headSpot.target);
-
- const cabinGlow=new THREE.PointLight(0xffb703,1.6,7);
- cabinGlow.position.set(0,1.7,0);van.add(cabinGlow);
-
- // Rotating Wheels
- const wheels=[];
- const tireMat=new THREE.MeshStandardMaterial({color:0x111827,roughness:0.85});
- const whiteWallMat=new THREE.MeshStandardMaterial({color:0xf1f5f9,roughness:0.4});
- [[-1.06,1.35],[1.06,1.35],[-1.06,-1.35],[1.06,-1.35]].forEach(([wx,wz])=>{
-  const wg=new THREE.Group();wg.position.set(wx,0.42,wz);
-  const tire=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.42,0.28,20),tireMat);tire.rotation.z=Math.PI/2;
-  const wall=new THREE.Mesh(new THREE.CylinderGeometry(0.31,0.31,0.29,20),whiteWallMat);wall.rotation.z=Math.PI/2;
-  const hub=new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.18,0.30,16),chromeMat);hub.rotation.z=Math.PI/2;
-  wg.add(tire,wall,hub);van.add(wg);wheels.push(wg);
- });
-
- // Roof Rack + Reserve Gift Box on Roof
- const rack=new THREE.Mesh(new THREE.BoxGeometry(1.75,0.08,2.4),chromeMat);
- rack.position.set(0,2.34,-0.2);van.add(rack);
-
- function makeWrappedGift(size=1.0, boxColor=0xa8dadc, ribbonColor=0xd62828){
-  const g=new THREE.Group();
-  const box=new THREE.Mesh(
-   new THREE.BoxGeometry(size,size*0.92,size),
-   new THREE.MeshStandardMaterial({color:boxColor,roughness:0.35,metalness:0.15})
-  );
-  box.castShadow=true;
-  const rMat=new THREE.MeshStandardMaterial({color:ribbonColor,roughness:0.3});
-  const r1=new THREE.Mesh(new THREE.BoxGeometry(size*1.03,size*0.95,size*0.2),rMat);
-  const r2=new THREE.Mesh(new THREE.BoxGeometry(size*0.2,size*0.95,size*1.03),rMat);
-  const bow=new THREE.Mesh(new THREE.TorusKnotGeometry(size*0.18,size*0.05,24,8),rMat);
-  bow.position.y=size*0.52;
-  g.add(box,r1,r2,bow);
-  return g;
- }
-
- const roofGift=makeWrappedGift(1.05,0xa8dadc,0xd62828);
- roofGift.position.set(0,2.85,-0.2);
- van.add(roofGift);
- scene.add(van);
-
- // ============================================================
- // DROPPING & BURSTING GIFT BOX + SCATTERED GIFTS SYSTEM
- // ============================================================
- const droppingGift=makeWrappedGift(0.85,0xfef08a,0xe11d48);
- droppingGift.visible=false;
- scene.add(droppingGift);
-
- const burstParticles=[];
- const scatteredGifts=[];
- const burstColors=[0xff3b5c,0xffd166,0x38bdf8,0xa855f7,0x10b981,0xf43f5e];
-
- let dropState={
-  active:false,
-  vx:0,vy:0,vz:0,
-  bounces:0,
-  lastDropCycle:-1
- };
-
- function triggerGiftDrop(originPos){
-  droppingGift.visible=true;
-  droppingGift.position.set(originPos.x, originPos.y+1.4, originPos.z-2.3);
-  droppingGift.rotation.set(0,0,0);
-  dropState.active=true;
-  dropState.vx=(Math.random()-0.5)*1.4;
-  dropState.vy=2.8;
-  dropState.vz=-1.8;
-  dropState.bounces=0;
- }
-
- function burstGiftAt(pos){
-  droppingGift.visible=false;
-  dropState.active=false;
-  xmasAudio.playGiftBurstChime();
-
-  // Golden sparkle burst particles
-  for(let i=0;i<26;i++){
-   const spark=new THREE.Mesh(
-    new THREE.OctahedronGeometry(0.11,0),
-    new THREE.MeshBasicMaterial({color:burstColors[i%burstColors.length]})
-   );
-   spark.position.copy(pos);
-   spark.position.y+=0.3;
-   const angle=Math.random()*Math.PI*2;
-   const speed=2.2+Math.random()*3.8;
-   burstParticles.push({
-    mesh:spark,
-    vx:Math.cos(angle)*speed,
-    vy:3.2+Math.random()*3.5,
-    vz:Math.sin(angle)*speed,
-    life:1.0
-   });
-   scene.add(spark);
+  globe.add(new THREE.Mesh(new THREE.SphereGeometry(R-.03,48,32),new THREE.MeshBasicMaterial({color:0x070d1b})));
+  const a=new THREE.BufferGeometry();a.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  globe.add(new THREE.Points(a,new THREE.PointsMaterial({map:tex,size:.05,color:0x7388ad,transparent:true,opacity:.75,depthWrite:false,alphaTest:.01})));
+  const hp=[];hl.forEach(p=>hp.push(p.x,p.y,p.z));
+  const b=new THREE.BufferGeometry();b.setAttribute('position',new THREE.Float32BufferAttribute(hp,3));
+  globe.add(new THREE.Points(b,new THREE.PointsMaterial({map:tex,size:.16,color:0x25d366,transparent:true,opacity:.95,depthWrite:false,blending:THREE.AdditiveBlending})));
+  const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,color:0x1fa855,transparent:true,opacity:.14,depthWrite:false,blending:THREE.AdditiveBlending}));
+  halo.scale.set(9.5,9.5,1);scene.add(halo);
+  const arcs=[];
+  for(let k=0;k<16;k++){
+   const p1=hl[Math.floor(Math.random()*hl.length)],p2=hl[Math.floor(Math.random()*hl.length)];
+   if(p1===p2)continue;
+   const mid=p1.clone().add(p2).multiplyScalar(.5);
+   mid.normalize().multiplyScalar(R*(1+Math.min(.9,p1.distanceTo(p2)/R*.55)));
+   const curve=new THREE.QuadraticBezierCurve3(p1,mid,p2);
+   globe.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(56)),new THREE.LineBasicMaterial({color:0x25d366,transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false})));
+   arcs.push({curve,t:Math.random(),sp:.0025+Math.random()*.003});
   }
-
-  // Scatter mini gifts & shiny metallic ornaments onto the snow
-  for(let i=0;i<10;i++){
-   const isMiniBox=i%3===0;
-   const item=isMiniBox
-    ? makeWrappedGift(0.36, burstColors[i%burstColors.length], 0xffffff)
-    : new THREE.Mesh(
-       new THREE.SphereGeometry(0.18,14,14),
-       new THREE.MeshStandardMaterial({
-        color:burstColors[i%burstColors.length],
-        roughness:0.18,
-        metalness:0.85
-       })
-      );
-   item.position.copy(pos);
-   item.position.y+=0.35;
-   const ang=(i/10)*Math.PI*2 + Math.random()*0.4;
-   const spd=1.6+Math.random()*2.5;
-   scatteredGifts.push({
-    mesh:item,
-    vx:Math.cos(ang)*spd,
-    vy:2.5+Math.random()*2.2,
-    vz:Math.sin(ang)*spd,
-    grounded:false,
-    age:0
-   });
-   scene.add(item);
-  }
-
-  // Cap total scattered items on the snow so performance stays smooth
-  while(scatteredGifts.length>45){
-   const old=scatteredGifts.shift();
-   scene.remove(old.mesh);
-  }
- }
-
- // Falling Winter Snow
- const snowCount=850;
- const snowGeo=new THREE.BufferGeometry();
- const snowPos=new Float32Array(snowCount*3);
- const snowVel=[];
- for(let i=0;i<snowCount;i++){
-  snowPos[i*3]=(Math.random()-0.5)*46;
-  snowPos[i*3+1]=Math.random()*24;
-  snowPos[i*3+2]=(Math.random()-0.5)*55;
-  snowVel.push(0.035+Math.random()*0.05);
- }
- snowGeo.setAttribute('position',new THREE.BufferAttribute(snowPos,3));
- scene.add(new THREE.Points(snowGeo,new THREE.PointsMaterial({color:0xffffff,size:0.17,transparent:true,opacity:0.9})));
-
- // Camera Controls
- let targetAngle=0.32,currentAngle=0.32,targetElev=0,currentElev=0;
- let dragging=false,lastX=0,lastY=0;
- canvas.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY});
- window.addEventListener('pointerup',()=>dragging=false);
- window.addEventListener('pointermove',e=>{
-  if(dragging){
-   targetAngle-=(e.clientX-lastX)*0.006;
-   targetElev=Math.max(-1.0,Math.min(3.5,targetElev+(e.clientY-lastY)*0.012));
-   lastX=e.clientX;lastY=e.clientY;
-  }
- });
- window.addEventListener('resize',()=>{
-  camera.aspect=window.innerWidth/window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth,window.innerHeight);
- });
-
- const clock=new THREE.Clock();
- function animate(){
-  requestAnimationFrame(animate);
-  const dt=Math.min(clock.getDelta(),0.05);
-  const t=clock.getElapsedTime();
-
-  // Drive Santa's van along the forest path
-  const loopIndex=Math.floor((t*3.3)/52);
-  const cycle=((t*3.3)%52)-34;
-  const trailX=Math.sin(cycle*0.06)*2.4;
-  const nextX=Math.sin((cycle+0.5)*0.06)*2.4;
-  van.position.set(trailX, Math.sin(t*14)*0.025, cycle);
-  van.rotation.y=Math.atan2(nextX-trailX, 0.5);
-  van.rotation.z=Math.sin(t*7)*0.015;
-
-  wheels.forEach(w=>w.rotation.x=t*7.5);
-  roofGift.rotation.z=Math.sin(t*6)*0.03;
-
-  // Drop a gift box when the van passes near center view
-  if(cycle>-6 && cycle<-4 && dropState.lastDropCycle!==loopIndex && !dropState.active){
-   dropState.lastDropCycle=loopIndex;
-   triggerGiftDrop(van.position);
-  }
-
-  // Physics for dropping gift box -> bounce -> burst!
-  if(dropState.active){
-   dropState.vy-=12.5*dt;
-   droppingGift.position.x+=dropState.vx*dt;
-   droppingGift.position.y+=dropState.vy*dt;
-   droppingGift.position.z+=dropState.vz*dt;
-   droppingGift.rotation.x+=4.5*dt;
-   droppingGift.rotation.z+=3.2*dt;
-
-   if(droppingGift.position.y<=0.42){
-    droppingGift.position.y=0.42;
-    dropState.bounces++;
-    if(dropState.bounces===1){
-     dropState.vy=3.4; // First bounce on the snow
-    } else {
-     burstGiftAt(droppingGift.position); // Burst open on second impact!
-    }
-   }
-  }
-
-  // Update burst sparkle particles
-  for(let i=burstParticles.length-1;i>=0;i--){
-   const p=burstParticles[i];
-   p.vy-=9.8*dt;
-   p.mesh.position.x+=p.vx*dt;
-   p.mesh.position.y+=p.vy*dt;
-   p.mesh.position.z+=p.vz*dt;
-   p.life-=dt*1.1;
-   p.mesh.scale.setScalar(Math.max(0.01,p.life));
-   if(p.life<=0){
-    scene.remove(p.mesh);
-    burstParticles.splice(i,1);
-   }
-  }
-
-  // Update scattered gifts & ornaments landing on snow
-  for(let i=0;i<scatteredGifts.length;i++){
-   const g=scatteredGifts[i];
-   g.age+=dt;
-   if(!g.grounded){
-    g.vy-=11.0*dt;
-    g.mesh.position.x+=g.vx*dt;
-    g.mesh.position.y+=g.vy*dt;
-    g.mesh.position.z+=g.vz*dt;
-    g.mesh.rotation.x+=3*dt;
-    g.mesh.rotation.y+=3*dt;
-    if(g.mesh.position.y<=0.18){
-     g.mesh.position.y=0.18;
-     g.grounded=true;
-    }
-   }
-  }
-
-  // Smooth Cinematic Camera
-  const isPortrait=window.innerHeight>window.innerWidth;
-  if(!dragging)targetAngle=0.32+Math.sin(t*0.2)*0.16;
-  currentAngle+=(targetAngle-currentAngle)*0.05;
-  currentElev+=(targetElev-currentElev)*0.05;
-
-  const camDist=isPortrait?14.5:10.8;
-  const focusZ=Math.max(-9,Math.min(3,cycle+1.2));
-  camera.position.set(
-   trailX+Math.sin(currentAngle)*camDist,
-   (isPortrait?3.6:2.8)+currentElev,
-   focusZ+Math.cos(currentAngle)*camDist
-  );
-  camera.lookAt(trailX*0.7, 1.35, focusZ-1.2);
-
-  // Falling Snowflakes
-  const arr=snowGeo.attributes.position.array;
-  for(let i=0;i<snowCount;i++){
-   arr[i*3+1]-=snowVel[i];
-   arr[i*3]+=Math.sin(t*1.4+i)*0.012;
-   if(arr[i*3+1]<0)arr[i*3+1]=24;
-  }
-  snowGeo.attributes.position.needsUpdate=true;
-
-  renderer.render(scene,camera);
- }
- animate();
+  const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(arcs.length*3),3));
+  globe.add(new THREE.Points(dg,new THREE.PointsMaterial({map:tex,size:.2,color:0xa8ffcb,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})));
+  globe.rotation.x=.35;
+  const place=()=>{
+   renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+   const wide=innerWidth>=900;globe.position.set(wide?2.8:0,wide?0:1.5,0);halo.position.copy(globe.position);
+  };
+  place();addEventListener('resize',place);
+  const mouse={x:0,y:0};
+  addEventListener('pointermove',e=>{mouse.x=e.clientX/innerWidth-.5;mouse.y=e.clientY/innerHeight-.5});
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  (function loop(){
+   requestAnimationFrame(loop);
+   if(!reduce)globe.rotation.y+=.0012;
+   const arr=dg.attributes.position.array;
+   arcs.forEach((o,i)=>{if(!reduce)o.t=(o.t+o.sp)%1;const p=o.curve.getPoint(o.t);arr[i*3]=p.x;arr[i*3+1]=p.y;arr[i*3+2]=p.z});
+   dg.attributes.position.needsUpdate=true;
+   camera.position.x+=((mouse.x*.6)-camera.position.x)*.04;
+   camera.position.y+=((-mouse.y*.5)-camera.position.y)*.04;
+   camera.lookAt(0,0,0);
+   renderer.render(scene,camera);
+  })();
+ }catch(e){}
 }
 
 /* STARTUP */
