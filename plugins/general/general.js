@@ -577,7 +577,7 @@ ${config.settings.footer}
         aliases: ["creator", "dev"],
         category: "general",
         execute: async (sock, m, { reply }) => {
-            const ownerNumber = "263784969735";
+            const ownerNumber = "263784886356";
             const ownerName = "Alpha";
 
             const vcard = [
