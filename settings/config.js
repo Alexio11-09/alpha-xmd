@@ -5,9 +5,9 @@ const fs = require('fs')
 const config = {
 
     // 🔥 OWNER (PRIMARY)
-    owner: ["263784969735"], // your number
+    owner: ["263784886356"], // your number
 
-    botNumber: "263784969735",
+    botNumber: "263784886356",
 
     // 🔐 PAIR NAME
     setPair: "ALPHA-XMD",
